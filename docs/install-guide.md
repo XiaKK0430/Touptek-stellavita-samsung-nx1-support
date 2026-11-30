@@ -14,7 +14,7 @@
    - 支持私钥登录（`-IdentityFile`）或终端密码登录（省略 `-IdentityFile`）。
 4. **NX1 连接与机内设置**：
    - 使用 **USB 转 Micro-USB 3.0 数据线**连接盒子与 NX1；
-   - 相机机内设置中的 **USB 连接** 需选择 **远程访问**，画质设为 **RAW**；
+   - 相机机内设置中的 **USB 连接** 需选择 **远程访问**，拍摄模式设为 **M 档 B 门（Bulb）**，画质设为 **RAW**；
    - 执行安装前先断开相机 USB，保持盒子供电稳定，待进入试运行后再接上测试。
 
 ---
@@ -136,7 +136,7 @@ $stock  = '<上一步输出的 core_sha256>'
 .\Install-NX1.ps1 @conn -Action Status
 ```
 
-看到 `"phase": "TRIAL"` 且 `seconds_remaining` 正常倒计时后，记下新输出的 `core_sha256`。确认 NX1 机内 **USB 连接已设为“远程访问”**、画质为 **RAW**，用 **USB 转 Micro-USB 3.0 数据线**接上盒子并开机，然后打开原厂手机 App 测试：
+看到 `"phase": "TRIAL"` 且 `seconds_remaining` 正常倒计时后，记下新输出的 `core_sha256`。确认 NX1 机内 **USB 连接已设为“远程访问”**、拍摄模式为 **M 档 B 门**、画质为 **RAW**，用 **USB 转 Micro-USB 3.0 数据线**接上盒子并开机，然后打开原厂手机 App 测试：
 1. 选择并连接 `DSLR / Samsung NX1`；
 2. 拍一张 2 秒曝光，确认照片自动下载并显示；
 3. 打开星图界面，确认相机视野框正常出现。

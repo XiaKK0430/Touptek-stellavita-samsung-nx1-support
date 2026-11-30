@@ -45,6 +45,7 @@ StellaVita as_core  ◀── core-patcher：仅对 "Samsung NX1" 开启 B 门 +
 4. **NX1 连接与机内设置**：
    - **数据线**：使用 **USB 转 Micro-USB 3.0 数据线**连接盒子与 Samsung NX1；
    - **机内 USB 设置**：进入相机设置菜单，将 **USB 连接** 设为 **远程访问**；
+   - **拍摄模式**：转盘切到 **M 档**，快门调至 **B 门（Bulb）**；
    - **画质格式**：设为 **RAW**（无需同时开启 JPEG）。
 
 ---
