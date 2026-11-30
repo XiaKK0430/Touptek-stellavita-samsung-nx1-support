@@ -20,13 +20,15 @@
 
 ## 二、准备三个开源 `.so` 驱动
 
-### 方式 A：直接下载 Release 预编译开源驱动（推荐）
+### 方式 A：直接下载 Release 单包版 Windows 安装包（推荐）
 
-从本仓库的 **Releases** 页面下载 `nx1-lgpl-drivers-armhf-v1.0.0.tar.gz` 与 `SHA256SUMS.txt`，校验哈希后解压到任意目录（例如 `.\drivers\`），里面包含：
+从本仓库的 **Releases** 页面下载 `NX1-Windows-Installer-OSS-v1.0.0.zip` 与 `SHA256SUMS.txt`，校验哈希后解压。压缩包内已经带齐安装脚本、本地 `as_core` 补丁器以及 3 个编译好的开源驱动 `.so`（位于 `installer\drivers\`）：
 
 - `ptp2-nx1.so`（LGPL-2.1-or-later，Samsung NX1 后端）
 - `nx1-only.so`（MIT，仅暴露 Samsung NX1 的隔离适配器）
 - `stock-ptp.so`（MIT，透传盒子原厂 `ptp2.so` 的隔离适配器）
+
+如果只需要单独下载 3 个 `.so`，也可下载同页面的 `nx1-lgpl-drivers-armhf-v1.0.0.tar.gz`。
 
 ### 方式 B：在 Linux / WSL 中从源码自行交叉编译
 
@@ -49,7 +51,23 @@ bash adapter/build-adapters.sh ./drivers
 
 ## 三、从自己的盒子提取原厂基础文件并本地打包
 
-本仓库不分发任何图谱原厂文件，你需要先通过已授权的 SSH 从**自己的盒子**复制出原厂 `as_core`、`/etc/init.d/as` 和原厂 camlib 目录，再运行 `prepare_bundle.py` 在本地自动完成补丁与校验。
+本仓库不分发任何图谱原厂文件，你需要先从**自己的盒子**读取原厂 `as_core`、`/etc/init.d/as` 和原厂 camlib 目录，再在本地完成补丁与打包。
+
+### 快捷方式：一键自动拉取并打包（推荐）
+
+在解压后的 `installer` 目录中运行一条命令（密码登录时删掉 `-IdentityFile`）：
+
+```powershell
+cd installer
+.\Prepare-FromBox.ps1 `
+  -BoxAddress <盒子IP> `
+  -KnownHostsFile <known_hosts路径> `
+  -IdentityFile <私钥路径>
+```
+
+脚本会通过一次只读 SSH 拉取你盒子的原厂文件到 `work-stock\`，自动调用 `prepare_bundle.py` 与 `core-patcher\patch_as_core.py` 完成校验与补丁，并输出可直接安装的 `dist\` 目录。
+
+### 手动方式（例如已在 eMMC 挂载时拷好原厂文件）
 
 ```powershell
 mkdir .\box-files\camlibs -Force

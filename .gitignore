@@ -7,6 +7,8 @@ __pycache__/
 *.bak
 .venv/
 installer/dist/
+installer/work-stock/
+installer/drivers/
 libgphoto2/out/
 adapter/out/
 release-assets/

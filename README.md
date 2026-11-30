@@ -73,27 +73,21 @@ StellaVita as_core  ◀── core-patcher/ 本地补丁：仅对 "Samsung NX1" 
 
 完整命令与故障处理请阅读 [`docs/install-guide.md`](./docs/install-guide.md)，这里列出主干步骤：
 
-0. **首次配置 CM4 SSH 公钥**（如盒子尚未配置 SSH）：按 [`docs/cm4-ssh-setup.md`](./docs/cm4-ssh-setup.md) 使用树莓派官方 `rpiboot` 挂载自己盒子的 eMMC，做好完整备份后写入自己的 SSH 公钥，并顺手拷出 `as_core`、`/etc/init.d/as` 和原厂 camlib 目录。
-1. **获取开源驱动 `.so`**（任选其一）：
-   - 直接从本仓库 **Releases** 下载 `nx1-lgpl-drivers-armhf-v1.0.0.tar.gz` 并核对 `SHA256SUMS.txt`，解压得到 `ptp2-nx1.so`、`nx1-only.so`、`stock-ptp.so`；
-   - 或参考 [`libgphoto2/build-ptp2-nx1.sh`](./libgphoto2/build-ptp2-nx1.sh) 与 [`adapter/build-adapters.sh`](./adapter/build-adapters.sh) 从源码自行交叉编译。
-2. **从自己的盒子提取原厂基础文件**：通过已授权的 SSH 复制你盒子上的 `/usr/local/astrostation/bin/as_core`、`/etc/init.d/as` 以及 `/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/*.so` 到本地工作目录。
-3. **本地生成安装包**：
+0. **首次配置 CM4 SSH 公钥**（如盒子尚未配置 SSH）：按 [`docs/cm4-ssh-setup.md`](./docs/cm4-ssh-setup.md) 使用树莓派官方 `rpiboot` 挂载自己盒子的 eMMC，做好完整备份后写入自己的 SSH 公钥与主机指纹。
+1. **下载合规单包版 Windows 安装包（推荐）**：从本仓库 **Releases** 下载 `NX1-Windows-Installer-OSS-v1.0.0.zip`（含安装脚本、本地补丁器与 3 个已编译好的开源驱动 `.so`，不含任何图谱原厂闭源二进制）并解压。如需从源码自行编译 `.so`，可参考 [`libgphoto2/build-ptp2-nx1.sh`](./libgphoto2/build-ptp2-nx1.sh) 与 [`adapter/build-adapters.sh`](./adapter/build-adapters.sh)。
+2. **一键从自己的盒子拉取原厂文件并在本地生成安装目录**：
    ```powershell
-   python installer\prepare_bundle.py `
-     --stock-core .\box-files\as_core `
-     --stock-init .\box-files\as `
-     --drivers-dir .\drivers `
-     --stock-camlibs .\box-files\camlibs `
-     --output .\installer\dist
+   cd installer
+   .\Prepare-FromBox.ps1 -BoxAddress <盒子IP> -KnownHostsFile <known_hosts路径> [-IdentityFile <私钥路径>]
    ```
-4. **只读检查兼容性**：
+   该脚本以只读方式拉取你盒子上的原厂 `as_core`、`/etc/init.d/as` 和原厂 camlib，在本地自动校验、打补丁并组装到 `installer\dist`。
+3. **只读检查兼容性**：
    ```powershell
-   cd installer\dist
+   cd dist
    .\Install-NX1.ps1 -Action Check -BoxAddress <盒子IP> -KnownHostsFile <known_hosts路径> [-IdentityFile <私钥路径>]
    ```
-5. **安装并进入 10 分钟试运行**：确认上一步输出 `phase=ELIGIBLE` 后，填入 `serial` 与 `core_sha256` 执行 `Install`；盒子会自动重启进入试运行。
-6. **实机测试并永久确认**：用原厂 App 连接 NX1 试拍一张 RAW 并确认视野框正常，然后执行 `Commit` 解除自动回退；若未在 10 分钟内确认，盒子会自动还原回原厂程序并重启。
+4. **安装并进入 10 分钟试运行**：确认上一步输出 `phase=ELIGIBLE` 后，填入 `serial` 与 `core_sha256` 执行 `Install`；盒子会自动重启进入试运行。
+5. **实机测试并永久确认**：用原厂 App 连接 NX1 试拍一张 RAW 并确认视野框正常，然后执行 `Commit` 解除自动回退；若未在 10 分钟内确认，盒子会自动还原回原厂程序并重启。
 
 ---
 
@@ -120,13 +114,14 @@ StellaVita as_core  ◀── core-patcher/ 本地补丁：仅对 "Samsung NX1" 
 │   ├── patch_as_core.py             # 本地 ELF 补丁与完整性校验工具
 │   └── test_patch_as_core.py        # 补丁器单元测试
 └── installer/
+    ├── Prepare-FromBox.ps1          # 一键只读拉取本机原厂文件并本地打补丁打包
     ├── Install-NX1.ps1              # Windows 安全安装入口
     ├── prepare_bundle.py            # 本地打包工具（结合用户原厂文件生成安装包）
     ├── bootstrap42.py / pc42.py     # 远端校验引导与 10 分钟自动回退控制器
     ├── portable37.py / fs37.py      # 原子交换安装器与 fsync 基础库
     ├── select38.py                  # old2036 / new2036 构建自动识别
     ├── profiles/                    # 受支持版本的依赖校验基线（仅哈希清单）
-    └── tests/                       # 52 项 Python 单元测试 + 10 项 PowerShell 校验
+    └── tests/                       # 52 项 Python 单元测试 + 17 项 PowerShell 校验
 ```
 
 ---
@@ -140,10 +135,11 @@ NX1_TEST_ROOT=/tmp python3 -B -m unittest discover -s core-patcher -p "test_*.py
 NX1_TEST_ROOT=/tmp python3 -B -m unittest discover -s installer/tests -p "test_*.py" -v
 ```
 
-在 Windows PowerShell 中运行安装入口安全校验（10 项）：
+在 Windows PowerShell 中运行安装入口与打包入口安全校验（17 项）：
 
 ```powershell
 .\installer\tests\Test-Entry42.ps1
+.\installer\tests\Test-PrepareFromBox42.ps1
 ```
 
 ---
