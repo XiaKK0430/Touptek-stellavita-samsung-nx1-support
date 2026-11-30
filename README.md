@@ -64,7 +64,7 @@ StellaVita as_core  ◀── core-patcher/ 本地补丁：仅对 "Samsung NX1" 
 1. **受支持的盒子版本**：ARMv7（`armhf`）+ `systemd` 的 StellaVita，且系统程序精确匹配以下两种官方 `2.0.36` 构建之一（安装器会校验 Core、daemon、启动脚本、服务文件及 88/100 个系统依赖的 SHA-256，不匹配会直接拒绝，不会强行覆盖）：
    - `old2036`：`as_core` SHA-256 `77874f56...`、`as_daemon` SHA-256 `a13c9aef...`
    - `new2036`：`as_core` SHA-256 `ec7c9c6e...`、`as_daemon` SHA-256 `f8219a15...`
-2. **合法的 SSH 管理权限**：目标盒子已具备你合法拥有并授权的 SSH 登录方式、经核对的 `known_hosts` 主机指纹，以及可用的免密 `sudo`（`sudo -n`）。**本工具只负责部署与回滚，无法在没有 SSH 权限的全新出厂盒子上自行开启入口。**
+2. **SSH 管理权限**：目标盒子需要配置好你自己的 SSH 登录方式、经核对的 `known_hosts` 主机指纹以及可用的免密 `sudo`（`sudo -n`）。由于 StellaVita 基于树莓派 CM4 载板，出厂系统已带标准 SSH 服务与 `pi` 账号的免密 `sudo`；如果尚未配置 SSH 公钥，可参考 [`docs/cm4-ssh-setup.md`](./docs/cm4-ssh-setup.md)（结合 [`open-astro/openastro-touptek-stellavita`](https://github.com/open-astro/openastro-touptek-stellavita) 硬件说明与树莓派官方 [`raspberrypi/usbboot`](https://github.com/raspberrypi/usbboot)）写入你自己的公钥。
 3. **电脑环境**：Windows 10/11（自带 `ssh.exe`）+ Python 3.9+；如需从源码自行编译 `.so`，另需 Linux / WSL 与 `arm-linux-gnueabihf-gcc`。
 
 ---
@@ -73,6 +73,7 @@ StellaVita as_core  ◀── core-patcher/ 本地补丁：仅对 "Samsung NX1" 
 
 完整命令与故障处理请阅读 [`docs/install-guide.md`](./docs/install-guide.md)，这里列出主干步骤：
 
+0. **首次配置 CM4 SSH 公钥**（如盒子尚未配置 SSH）：按 [`docs/cm4-ssh-setup.md`](./docs/cm4-ssh-setup.md) 使用树莓派官方 `rpiboot` 挂载自己盒子的 eMMC，做好完整备份后写入自己的 SSH 公钥，并顺手拷出 `as_core`、`/etc/init.d/as` 和原厂 camlib 目录。
 1. **获取开源驱动 `.so`**（任选其一）：
    - 直接从本仓库 **Releases** 下载 `nx1-lgpl-drivers-armhf-v1.0.0.tar.gz` 并核对 `SHA256SUMS.txt`，解压得到 `ptp2-nx1.so`、`nx1-only.so`、`stock-ptp.so`；
    - 或参考 [`libgphoto2/build-ptp2-nx1.sh`](./libgphoto2/build-ptp2-nx1.sh) 与 [`adapter/build-adapters.sh`](./adapter/build-adapters.sh) 从源码自行交叉编译。
@@ -102,6 +103,7 @@ StellaVita as_core  ◀── core-patcher/ 本地补丁：仅对 "Samsung NX1" 
 ├── README.md
 ├── LICENSE / LICENSE-MIT / COPYING.LGPL-2.1
 ├── docs/
+│   ├── cm4-ssh-setup.md             # 基于官方 rpiboot 的 CM4 SSH 公钥配置指南
 │   ├── journey.md                   # 项目完整历程与关键决策记录
 │   ├── samsung-nx1-ptp-protocol.md  # Samsung NX1 私有 PTP/MTP 协议笔记
 │   └── install-guide.md             # 详细构建、安装、验收与回滚指南

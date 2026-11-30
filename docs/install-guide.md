@@ -11,6 +11,7 @@
    - `old2036`：`as_core` SHA-256 `77874f56dcb45b926a0d78ad462e64117febf6dc03d78a7fa41285b65da9ed18`
    - `new2036`：`as_core` SHA-256 `ec7c9c6e1c410baafa451813309ab50c5ecac2915782950bb31555b10929979d`
 3. **SSH 凭据与指纹**：
+   - 如果你的盒子尚未配置 SSH 公钥，请先阅读 [`docs/cm4-ssh-setup.md`](./cm4-ssh-setup.md)，使用树莓派官方 `rpiboot`（参照 [`open-astro/openastro-touptek-stellavita`](https://github.com/open-astro/openastro-touptek-stellavita) 的 CM4 载板说明）为自己盒子的 `pi` 账号写入个人 SSH 公钥，并顺手获取主机公钥与原厂基础文件；
    - 必须准备经可信渠道核对过的 `known_hosts` 文件，`Install-NX1.ps1` 强制启用 `StrictHostKeyChecking=yes`，会拒绝未知主机指纹；
    - 支持 SSH 私钥（`-IdentityFile`）或终端交互式密码登录（省略 `-IdentityFile`）。切勿将私钥或密码复制到代码仓库中。
 4. **设备状态**：安装前断开相机 USB，保持盒子空闲与供电稳定，不要在试运行倒计时临近结束时开始长曝光。
