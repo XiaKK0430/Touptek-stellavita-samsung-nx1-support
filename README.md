@@ -101,9 +101,15 @@ NX1_TEST_ROOT=/tmp python3 -B -m unittest discover -s installer/tests -p "test_*
 
 ---
 
+## 免责声明
+
+- 本项目为个人与社区发起的开源项目，与图谱光电（ToupTek）及三星（Samsung）无官方关联，所涉商标归各自权利人所有。
+- 仓库及 Release 仅包含开源代码、补丁工具与文档，不分发任何厂商闭源程序、官方固件或隐私数据；安装前需由用户自行备份并处理自己设备上的原厂文件。
+- 涉及拆机、eMMC 读写或修改系统程序的操作可能影响官方保修并存在硬件/数据风险，请务必提前做好完整备份，使用本项目产生的一切风险由使用者自行承担。
+
+---
+
 ## 许可证
 
 - `libgphoto2/`：`LGPL-2.1-or-later`（[`COPYING.LGPL-2.1`](./COPYING.LGPL-2.1)）
 - 其余原创代码与文档：`MIT`（[`LICENSE-MIT`](./LICENSE-MIT)）
-
-社区开源项目，与 ToupTek 及 Samsung 无官方关联。
