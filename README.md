@@ -42,6 +42,10 @@ StellaVita as_core  ◀── core-patcher：仅对 "Samsung NX1" 开启 B 门 +
 1. **盒子**：ARMv7（`armhf`）架构的 StellaVita 2.x 固件。安装脚本会根据你盒子当前的程序自动匹配补丁点，官方固件升级后重跑一遍安装流程即可。
 2. **SSH 访问**：需要能用 SSH 登录盒子并执行免密 `sudo`（`pi` 账号出厂默认支持）。如果还没开过 SSH，按 [`docs/cm4-ssh-setup.md`](./docs/cm4-ssh-setup.md) 通过树莓派官方 `rpiboot` 写入自己的 SSH 公钥即可。
 3. **电脑**：Windows 10/11（自带 `ssh.exe`）+ Python 3.9+。
+4. **NX1 连接与机内设置**：
+   - **数据线**：使用 **USB 转 Micro-USB 3.0 数据线**连接盒子与 Samsung NX1；
+   - **机内 USB 设置**：进入相机设置菜单，将 **USB 连接** 设为 **远程访问**；
+   - **画质格式**：设为 **RAW**（无需同时开启 JPEG）。
 
 ---
 
