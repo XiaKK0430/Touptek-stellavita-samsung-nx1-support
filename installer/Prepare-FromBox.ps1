@@ -88,22 +88,48 @@ function Invoke-NX1PrepareFromBox {
         -KnownHostsFile $KnownHostsFile -IdentityFile $IdentityFile -HostKeyAlias $HostKeyAlias)
 
     $remoteScript = @'
-import base64, gzip, io, json, tarfile
+import base64, hashlib, io, json, tarfile
 from pathlib import Path
 
-camlibs = Path('/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1')
+def pin(p):
+    data = p.read_bytes()
+    return {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+
+gp_root = Path('/usr/local/lib/arm-linux-gnueabihf/libgphoto2')
+camlib_dirs = sorted([d for d in gp_root.iterdir() if d.is_dir() and (d / 'ptp2.so').is_file()])
+assert len(camlib_dirs) == 1, f'Expected one libgphoto2 camlib directory under {gp_root}, found {len(camlib_dirs)}'
+camlibs = camlib_dirs[0]
+
+baseline = []
+for lib in (
+    '/usr/local/lib/arm-linux-gnueabihf/libgphoto2.so.6',
+    '/usr/local/lib/arm-linux-gnueabihf/libgphoto2_port.so.12',
+    '/usr/lib/arm-linux-gnueabihf/libxml2.so.2',
+    '/usr/lib/arm-linux-gnueabihf/libjpeg.so.62',
+):
+    lp = Path(lib).resolve()
+    if lp.is_file():
+        baseline.append({'path': str(lp), **pin(lp)})
+
+meta = {
+    'daemon': pin(Path('/usr/local/astrostation/bin/as_daemon')),
+    'service': pin(Path('/etc/systemd/system/as.service')),
+    'stock_ptp2_path': str(camlibs / 'ptp2.so'),
+    'baseline': baseline,
+}
+
 items = [
-    ('as_core', Path('/usr/local/astrostation/bin/as_core')),
-    ('as', Path('/etc/init.d/as')),
+    ('as_core', Path('/usr/local/astrostation/bin/as_core').read_bytes()),
+    ('as', Path('/etc/init.d/as').read_bytes()),
+    ('box-meta.json', (json.dumps(meta, indent=2) + '\n').encode('utf-8')),
 ]
 for p in sorted(camlibs.glob('*.so')):
     if p.name != 'ptp2.so' and p.is_file() and not p.is_symlink():
-        items.append(('camlibs/' + p.name, p))
+        items.append(('camlibs/' + p.name, p.read_bytes()))
 
 buf = io.BytesIO()
 with tarfile.open(fileobj=buf, mode='w:gz') as tar:
-    for arcname, src in items:
-        data = src.read_bytes()
+    for arcname, data in items:
         info = tarfile.TarInfo(arcname)
         info.size = len(data)
         info.mode = 0o644
@@ -150,14 +176,21 @@ with tarfile.open(tgz, 'r:gz') as t:
     if ($LASTEXITCODE -ne 0) { throw 'Failed to extract pulled stock files.' }
     Remove-Item -LiteralPath $tgzPath -Force
 
+    $metaPath = Join-Path $WorkDir 'box-meta.json'
+    $metaObj = Get-Content -LiteralPath $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($metaObj.stock_ptp2_path -ne '/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/ptp2.so') {
+        Write-Warning "Detected stock ptp2.so at $($metaObj.stock_ptp2_path). If using prebuilt stock-ptp.so, rebuild it with STOCK_PTP2_PATH=$($metaObj.stock_ptp2_path)."
+    }
+
     $prepareScript = Join-Path $PSScriptRoot 'prepare_bundle.py'
     & $pyExe @pyBase -B $prepareScript `
         --stock-core (Join-Path $WorkDir 'as_core') `
         --stock-init (Join-Path $WorkDir 'as') `
         --drivers-dir $drivers `
         --stock-camlibs (Join-Path $WorkDir 'camlibs') `
+        --box-meta $metaPath `
         --output $OutputDir
-    if ($LASTEXITCODE -ne 0) { throw 'prepare_bundle.py failed. Verify your box matches supported 2.0.36 old2036/new2036.' }
+    if ($LASTEXITCODE -ne 0) { throw 'prepare_bundle.py failed. Check that your box runs a compatible ARMv7 StellaVita 2.x build.' }
 
     Write-Host ''
     Write-Host "Local install bundle ready at: $OutputDir"

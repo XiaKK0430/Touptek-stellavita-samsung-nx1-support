@@ -1,13 +1,16 @@
 """Local ARMv7 ELF patcher for StellaVita as_core (Samsung NX1 only).
 
-Reads the user's own stock `as_core` binary (verified by exact SHA-256) and
-appends a read-execute PT_LOAD segment containing two small ARMv7 leaves
-matching only the exact 11-byte model string "Samsung NX1":
+Reads the user's own stock `as_core` binary, locates the exact Bulb priority
+branch and CameraDSLR vtable slots via strict unique ARMv7 instruction
+signatures (failing closed if not uniquely matched), and appends a read-execute
+PT_LOAD segment containing two small ARMv7 leaves matching only the exact
+11-byte model string "Samsung NX1":
   1. Host-Bulb scalar getter & missing-catalogue priority branch (predicates.S)
   2. Nominal 3.63 um pixel pitch getter for star-map FOV (pixel35.S)
 
 All other camera models immediately branch back to the original handlers.
-No vendor binaries are distributed with this tool.
+Supports compatible ARMv7 StellaVita 2.x builds (with exact golden SHA-256
+verification on hardware-tested 2.0.36 builds). No vendor binaries are shipped.
 """
 import argparse
 import hashlib
@@ -46,47 +49,14 @@ PIXEL_BYTES = bytes.fromhex(
     "88a5070000f020e30ad7a3703d0a0d40"
 )
 
-BUILDS = {
-    "old2036": {
-        "input_bytes": 3073544,
-        "input_sha256": "77874f56dcb45b926a0d78ad462e64117febf6dc03d78a7fa41285b65da9ed18",
-        "output_bytes": 3149824,
-        "output_sha256": "4206da8a3e2602e688efd4577e13eb5cd1dddca91697ee3d40455ea0e19d11cb",
-        "e_phoff": 0x300000,
-        "phdr_va": 0x310000,
-        "new_file_end": 0x301000,
-        "scalar_slot_va": 0x2A7A84,
-        "scalar_slot_off": 0x297A84,
-        "scalar_orig": 0x7A63C,
-        "pixel_slot_va": 0x2A7960,
-        "pixel_slot_off": 0x297960,
-        "pixel_orig": 0x7A588,
-        "priority_va": 0x83680,
-        "priority_off": 0x73680,
-        "priority_orig_word": 0x0A000141,
-        "priority_normal_tail": 0x83688,
-        "priority_miss_tail": 0x83B8C,
-    },
-    "new2036": {
-        "input_bytes": 3098120,
-        "input_sha256": "ec7c9c6e1c410baafa451813309ab50c5ecac2915782950bb31555b10929979d",
-        "output_bytes": 3215360,
-        "output_sha256": "2e8009d8a3bc07ce71ad6d372d8853df34629bb3010184ddd67b9f4062166466",
-        "e_phoff": 0x310000,
-        "phdr_va": 0x320000,
-        "new_file_end": 0x311000,
-        "scalar_slot_va": 0x2AC6FC,
-        "scalar_slot_off": 0x29C6FC,
-        "scalar_orig": 0x7A71C,
-        "pixel_slot_va": 0x2AC5D8,
-        "pixel_slot_off": 0x29C5D8,
-        "pixel_orig": 0x7A668,
-        "priority_va": 0x83760,
-        "priority_off": 0x73760,
-        "priority_orig_word": 0x0A000141,
-        "priority_normal_tail": 0x83768,
-        "priority_miss_tail": 0x83C6C,
-    },
+# Known hardware-verified 2.0.36 builds get extra golden output SHA-256 verification.
+KNOWN_BUILDS = {
+    "77874f56dcb45b926a0d78ad462e64117febf6dc03d78a7fa41285b65da9ed18": (
+        "old2036", 3149824, "4206da8a3e2602e688efd4577e13eb5cd1dddca91697ee3d40455ea0e19d11cb"
+    ),
+    "ec7c9c6e1c410baafa451813309ab50c5ecac2915782950bb31555b10929979d": (
+        "new2036", 3215360, "2e8009d8a3bc07ce71ad6d372d8853df34629bb3010184ddd67b9f4062166466"
+    ),
 }
 
 
@@ -113,6 +83,12 @@ def branch_word(site, destination, condition=0, link=False):
     need(not (site & 3) and not (destination & 3) and -(1 << 25) <= delta <= (1 << 25) - 4,
          "A32 branch out of range or misaligned")
     return (condition << 28) | 0x0A000000 | (int(link) << 24) | ((delta >> 2) & 0xFFFFFF)
+
+
+def branch_target(site, word):
+    need((word & 0x0E000000) == 0x0A000000, "Not an A32 immediate branch")
+    delta = word & 0xFFFFFF
+    return site + 8 + 4 * (delta - (1 << 24) if delta & (1 << 23) else delta)
 
 
 class ElfView:
@@ -177,6 +153,83 @@ class ElfView:
         return rows
 
 
+def discover_sites(view):
+    """Locate the three patch sites uniquely by A32 instruction & vtable signatures."""
+    need(".text" in view.sections and ".rodata" in view.sections, "Missing .text or .rodata section")
+    text = view.sections[".text"]
+    t_off, t_va, t_sz = text["offset"], text["vaddr"], text["bytes"]
+    words = struct.unpack_from(f"<{t_sz // 4}I", view.raw, t_off)
+
+    prio_hits = []
+    for i in range(1, len(words) - 5):
+        if (words[i - 1] == 0xE1500003 and (words[i] >> 24) == 0x0A and
+                words[i + 1] == 0xE5903040 and words[i + 2] == 0xE58D3014 and
+                words[i + 3] == 0xE3D33002 and (words[i + 4] >> 24) == 0x1A):
+            va = t_va + i * 4
+            prio_hits.append({
+                "priority_va": va,
+                "priority_off": t_off + i * 4,
+                "priority_orig_word": words[i],
+                "priority_normal_tail": va + 8,
+                "priority_miss_tail": branch_target(va, words[i]),
+            })
+    need(len(prio_hits) == 1,
+         f"Could not uniquely locate Bulb priority branch (found {len(prio_hits)}); unsupported as_core build")
+
+    scalar_fns = []
+    for i in range(len(words) - 9):
+        if (words[i] == 0xE1A01000 and words[i + 1] == 0xE92D4010 and
+                words[i + 2] == 0xE59F002C and words[i + 3] == 0xE2811008 and
+                (words[i + 4] >> 24) == 0xEB and words[i + 5] == 0xE59F3024 and
+                words[i + 6] == 0xE1500003 and words[i + 7] == 0x0A000002 and
+                words[i + 8] == 0xE5900040 and words[i + 9] == 0xE3500002):
+            scalar_fns.append(t_va + i * 4)
+    need(len(scalar_fns) == 1,
+         f"Could not uniquely locate Bulb scalar getter (found {len(scalar_fns)}); unsupported as_core build")
+
+    pixel_fns = []
+    for i in range(len(words) - 9):
+        if (words[i] == 0xE1A01000 and words[i + 1] == 0xE92D4010 and
+                words[i + 2] == 0xE2811F5F and
+                (words[i + 3] & 0xFFF0F000) == 0xE3000000 and
+                (words[i + 4] & 0xFFF0F000) == 0xE3400000 and
+                (words[i + 5] >> 24) == 0xEB and words[i + 6] == 0xE59F3018 and
+                words[i + 7] == 0xE1500003 and words[i + 8] == 0x1D900B16 and
+                words[i + 9] == 0x0D9F0B01):
+            pixel_fns.append(t_va + i * 4)
+    need(len(pixel_fns) == 1,
+         f"Could not uniquely locate pixel-size getter (found {len(pixel_fns)}); unsupported as_core build")
+
+    ro = view.sections[".rodata"]
+    r_off, r_va, r_sz = ro["offset"], ro["vaddr"], ro["bytes"]
+    r_words = struct.unpack_from(f"<{r_sz // 4}I", view.raw, r_off)
+    s_fn, p_fn = scalar_fns[0], pixel_fns[0]
+    vt_hits = []
+    for i, w in enumerate(r_words):
+        if w == p_fn:
+            for j in range(i + 1, min(len(r_words), i + 0x80)):
+                if r_words[j] == s_fn:
+                    vt_hits.append({
+                        "pixel_slot_va": r_va + i * 4,
+                        "pixel_slot_off": r_off + i * 4,
+                        "pixel_orig": p_fn,
+                        "scalar_slot_va": r_va + j * 4,
+                        "scalar_slot_off": r_off + j * 4,
+                        "scalar_orig": s_fn,
+                    })
+    need(len(vt_hits) == 1,
+         f"Could not uniquely locate CameraDSLR vtable slots (found {len(vt_hits)}); unsupported as_core build")
+
+    spec = {**prio_hits[0], **vt_hits[0]}
+    relro = next((p for p in view.ph if p["type"] == 0x6474E552), None)
+    for va in (spec["priority_va"], spec["scalar_slot_va"], spec["pixel_slot_va"]):
+        need(view.offset(va, 4) >= 0, "Site is not file-backed")
+        if relro:
+            need(not overlaps((va, va + 4), (relro["vaddr"], relro["vaddr"] + relro["memsz"])),
+                 "Patch site lies inside GNU_RELRO")
+    return spec
+
+
 def plan_layout(view):
     alignment = max(p["align"] for p in view.loads)
     bias = view.loads[0]["vaddr"] - view.loads[0]["offset"]
@@ -186,6 +239,7 @@ def plan_layout(view):
     count = len(view.ph) + 1
     table_bytes = count * 32
     reservation = 4096
+    need(table_bytes <= 0x200, "Program header table exceeds reserved 0x200 bytes")
     added = {"type": 1, "offset": new_offset, "vaddr": new_va, "paddr": new_va,
              "filesz": reservation, "memsz": reservation, "flags": 5, "align": alignment}
     headers = [dict(p) for p in view.ph]
@@ -217,33 +271,19 @@ def assemble_leaves(gcc="arm-linux-gnueabihf-gcc", objcopy="arm-linux-gnueabihf-
     return pred, pix
 
 
-def detect_build(core):
-    digest = sha(core)
-    for name, spec in BUILDS.items():
-        if len(core) == spec["input_bytes"] and digest == spec["input_sha256"]:
-            return name, spec
-    raise ValueError(f"Unsupported as_core binary (bytes={len(core)}, sha256={digest}). "
-                     "Only verified official 2.0.36 old2036 and new2036 builds are supported.")
-
-
 def patch_core(core, predicates=PREDICATES_BYTES, pixel=PIXEL_BYTES):
     need(len(predicates) == 344 and sha(predicates) == PREDICATES_SHA, "Predicate leaf SHA-256 mismatch")
     need(len(pixel) == 176 and sha(pixel) == PIXEL_SHA, "Pixel leaf SHA-256 mismatch")
-    build_name, spec = detect_build(core)
+    input_digest = sha(core)
     view = ElfView(core)
-    need(view.read(spec["scalar_slot_va"], 4) == struct.pack("<I", spec["scalar_orig"]), "Scalar vtable slot mismatch")
-    need(view.read(spec["pixel_slot_va"], 4) == struct.pack("<I", spec["pixel_orig"]), "Pixel vtable slot mismatch")
-    need(view.read(spec["priority_va"], 4) == struct.pack("<I", spec["priority_orig_word"]), "Priority branch mismatch")
-
+    spec = discover_sites(view)
     plan = plan_layout(view)
-    need((plan["e_phoff"], plan["phdr_va"], plan["new_file_end"]) ==
-         (spec["e_phoff"], spec["phdr_va"], spec["new_file_end"]), "Unexpected ELF geometry")
 
     protected = (
         (spec["priority_va"], spec["priority_va"] + 4),
         (spec["pixel_slot_va"], spec["pixel_slot_va"] + 4),
         (spec["scalar_slot_va"], spec["scalar_slot_va"] + 4),
-        (spec["phdr_va"], spec["phdr_va"] + 0x1000),
+        (plan["phdr_va"], plan["phdr_va"] + 0x1000),
     )
     rels = view.relocations()
     need(not any(overlaps(span, p) for span in rels for p in protected),
@@ -253,11 +293,12 @@ def patch_core(core, predicates=PREDICATES_BYTES, pixel=PIXEL_BYTES):
     out[:len(core)] = core
     struct.pack_into("<I", out, 28, plan["e_phoff"])
     struct.pack_into("<H", out, 44, plan["e_phnum"])
-    struct.pack_into("<I", out, spec["scalar_slot_off"], spec["phdr_va"] + 0x200)
-    struct.pack_into("<I", out, spec["pixel_slot_off"], spec["phdr_va"] + 0x600)
-    struct.pack_into("<I", out, spec["priority_off"], branch_word(spec["priority_va"], spec["phdr_va"] + 0x400))
+    struct.pack_into("<I", out, spec["scalar_slot_off"], plan["phdr_va"] + 0x200)
+    struct.pack_into("<I", out, spec["pixel_slot_off"], plan["phdr_va"] + 0x600)
+    struct.pack_into("<I", out, spec["priority_off"],
+                     branch_word(spec["priority_va"], plan["phdr_va"] + 0x400))
 
-    phoff = spec["e_phoff"]
+    phoff = plan["e_phoff"]
     table = b"".join(struct.pack("<8I", *(row[k] for k in FIELDS)) for row in plan["headers"])
     out[phoff:phoff + len(table)] = table
     out[phoff + 0x200:phoff + 0x2A4] = predicates[:164]
@@ -270,8 +311,13 @@ def patch_core(core, predicates=PREDICATES_BYTES, pixel=PIXEL_BYTES):
     patched = bytes(out)
     patched_view = ElfView(patched)
     need(patched_view.relocations() == rels, "Patched binary relocations changed")
-    need(len(patched) == spec["output_bytes"] and sha(patched) == spec["output_sha256"],
-         "Patched output SHA-256 verification failed")
+
+    if input_digest in KNOWN_BUILDS:
+        build_name, expected_bytes, expected_sha = KNOWN_BUILDS[input_digest]
+        need(len(patched) == expected_bytes and sha(patched) == expected_sha,
+             f"Golden verification failed for known build {build_name}")
+    else:
+        build_name = "custom"
     return build_name, patched
 
 

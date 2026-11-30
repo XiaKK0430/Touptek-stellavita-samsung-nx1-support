@@ -73,6 +73,21 @@ class BootstrapTests(unittest.TestCase):
             self.assertIn("core", profile)
             self.assertIn("stock_core", profile)
 
+    def test_custom_build_pair_is_accepted_and_incomplete_custom_is_rejected(self):
+        extra = {"profile-custom.json": b'{"format":1}', "core-custom": b"custom-core"}
+        for name, val in extra.items():
+            self.payload[name] = base64.b64encode(val).decode()
+            self.manifest["payload"][name] = {"bytes": len(val), "sha256": hashlib.sha256(val).hexdigest()}
+        self.m.materialize(self.destination, self.payload, self.manifest)
+        self.assertEqual((self.destination / "core-custom").read_bytes(), b"custom-core")
+
+        # Incomplete custom pair (missing core-custom) must be rejected
+        del self.payload["core-custom"]
+        del self.manifest["payload"]["core-custom"]
+        with tempfile.TemporaryDirectory() as d2:
+            with self.assertRaises(RuntimeError):
+                self.m.materialize(Path(d2), self.payload, self.manifest)
+
 
 if __name__ == "__main__":
     unittest.main()

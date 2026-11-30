@@ -34,15 +34,14 @@ def pin(raw):
 
 
 def patch_init_script(stock_init_bytes):
-    if hashlib.sha256(stock_init_bytes).hexdigest() != STOCK_INIT_SHA:
-        raise ValueError("Stock /etc/init.d/as SHA-256 does not match the supported 2.0.36 baseline.")
     target = b"      sudo $ASDIR/as_daemon &\n"
     replacement = b'      sudo /usr/bin/env CAMLIBS=/opt/stellavita-nx1/camlibs "$ASDIR/as_daemon" &\n'
     if stock_init_bytes.count(target) != 1:
-        raise ValueError("Unexpected /etc/init.d/as start line")
+        raise ValueError("Could not uniquely locate 'sudo $ASDIR/as_daemon &' in /etc/init.d/as")
     patched = stock_init_bytes.replace(target, replacement, 1)
-    if hashlib.sha256(patched).hexdigest() != PATCHED_INIT_SHA:
-        raise ValueError("Patched init script SHA-256 verification failed")
+    if hashlib.sha256(stock_init_bytes).hexdigest() == STOCK_INIT_SHA:
+        if hashlib.sha256(patched).hexdigest() != PATCHED_INIT_SHA:
+            raise ValueError("Patched init script SHA-256 verification failed")
     return patched
 
 
@@ -90,14 +89,16 @@ def build_package_tgz(drivers_dir, stock_camlibs_dir):
 
 
 def prepare_bundle(output_dir, stock_core_path, stock_init_path, drivers_dir, stock_camlibs_dir,
-                   other_stock_core_path=None):
-    build_name, patched_core = core_patcher.patch_core(stock_core_path.read_bytes())
+                   other_stock_core_path=None, box_meta_path=None):
+    stock_core_bytes = stock_core_path.read_bytes()
+    stock_init_bytes = stock_init_path.read_bytes()
+    build_name, patched_core = core_patcher.patch_core(stock_core_bytes)
     patched_cores = {build_name: patched_core}
     if other_stock_core_path:
         other_name, other_patched = core_patcher.patch_core(other_stock_core_path.read_bytes())
         patched_cores[other_name] = other_patched
 
-    patched_init = patch_init_script(stock_init_path.read_bytes())
+    patched_init = patch_init_script(stock_init_bytes)
     archive_bytes, members_meta = build_package_tgz(drivers_dir, stock_camlibs_dir)
     archive_pin = pin(archive_bytes)
 
@@ -107,6 +108,7 @@ def prepare_bundle(output_dir, stock_core_path, stock_init_path, drivers_dir, st
     files["init"] = patched_init
     files["package.tgz"] = archive_bytes
 
+    payload_names = list(PAYLOAD_NAMES)
     for name in ("old2036", "new2036"):
         profile = json.loads((HERE / "profiles" / f"profile-{name}.json").read_bytes())
         profile["archive"] = archive_pin
@@ -115,17 +117,40 @@ def prepare_bundle(output_dir, stock_core_path, stock_init_path, drivers_dir, st
         if name in patched_cores:
             files[f"core-{name}"] = patched_cores[name]
         else:
-            # Placeholder bytes for the unselected build; select38.py refuses to select a build
-            # whose core SHA-256 does not match profile["core"].
             files[f"core-{name}"] = b"NOT_SUPPLIED_FOR_" + name.encode("ascii")
+
+    if "custom" in patched_cores:
+        if not box_meta_path:
+            raise ValueError(
+                "Detected a compatible non-2.0.36 ARMv7 as_core; supply --box-meta (or use Prepare-FromBox.ps1) "
+                "so the installer can pin your box's exact as_daemon, as.service, and shared library hashes."
+            )
+        meta = json.loads(box_meta_path.read_bytes())
+        custom_profile = {
+            "format": 1,
+            "release": "NX1-R2-custom",
+            "architecture": "armv7l",
+            "stock_core": pin(stock_core_bytes),
+            "core": pin(patched_cores["custom"]),
+            "stock_init": pin(stock_init_bytes),
+            "init": pin(patched_init),
+            "daemon": meta["daemon"],
+            "service": meta["service"],
+            "archive": archive_pin,
+            "members": members_meta,
+            "baseline": meta.get("baseline", []),
+        }
+        files["profile-custom.json"] = (json.dumps(custom_profile, indent=2) + "\n").encode("utf-8")
+        files["core-custom"] = patched_cores["custom"]
+        payload_names.extend(["profile-custom.json", "core-custom"])
 
     manifest = {
         "format": "NX1-PC42-R2",
-        "payload": {name: pin(files[name]) for name in PAYLOAD_NAMES},
-        "files": {name: pin(files[name]) for name in PAYLOAD_NAMES + EXTRA_NAMES},
+        "payload": {name: pin(files[name]) for name in payload_names},
+        "files": {name: pin(files[name]) for name in payload_names + list(EXTRA_NAMES)},
         "assembled_builds": sorted(patched_cores.keys()),
         "target_specific_files_credentials_or_authority_included": False,
-        "required_target": "ARMv7 Linux, systemd, exact old2036/new2036 profile, authorized SSH and passwordless sudo",
+        "required_target": "ARMv7 Linux, systemd, compatible StellaVita 2.x build, authorized SSH and passwordless sudo",
     }
     files["manifest42.json"] = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
 
@@ -140,19 +165,21 @@ def main():
     parser.add_argument("--stock-core", required=True, type=Path,
                         help="Path to your box's stock /usr/local/astrostation/bin/as_core")
     parser.add_argument("--other-stock-core", type=Path, default=None,
-                        help="Optional second stock as_core if bundling both old2036 and new2036")
+                        help="Optional second stock as_core if bundling multiple builds")
     parser.add_argument("--stock-init", required=True, type=Path,
                         help="Path to your box's stock /etc/init.d/as")
     parser.add_argument("--drivers-dir", required=True, type=Path,
                         help="Directory containing ptp2-nx1.so, nx1-only.so, stock-ptp.so")
     parser.add_argument("--stock-camlibs", required=True, type=Path,
                         help="Directory containing your box's stock libgphoto2 camlib *.so files")
+    parser.add_argument("--box-meta", type=Path, default=None,
+                        help="Optional JSON metadata (daemon/service/baseline pins) for non-2.0.36 compatible builds")
     parser.add_argument("--output", default=HERE / "dist", type=Path,
                         help="Output directory ready for Install-NX1.ps1 (default: installer/dist)")
     args = parser.parse_args()
     manifest = prepare_bundle(
         args.output, args.stock_core, args.stock_init, args.drivers_dir,
-        args.stock_camlibs, args.other_stock_core,
+        args.stock_camlibs, args.other_stock_core, args.box_meta,
     )
     print(json.dumps({
         "output": str(args.output),

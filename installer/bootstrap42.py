@@ -8,9 +8,20 @@ import subprocess
 import sys
 import tempfile
 
-MEMBERS = ("portable37.py", "fs37.py", "select38.py", "profile-old2036.json",
-           "profile-new2036.json", "core-old2036", "core-new2036", "init", "package.tgz", "pc42.py")
+BASE_MEMBERS = ("portable37.py", "fs37.py", "select38.py", "profile-old2036.json",
+                "profile-new2036.json", "core-old2036", "core-new2036", "init", "package.tgz", "pc42.py")
+OPTIONAL_CUSTOM = ("profile-custom.json", "core-custom")
+ALLOWED_MEMBERS = set(BASE_MEMBERS) | set(OPTIONAL_CUSTOM)
 TX = Path("/var/lib/stellavita-nx1-pc42")
+
+
+def expected_members(manifest):
+    keys = set(manifest["payload"])
+    need(set(BASE_MEMBERS).issubset(keys) and keys.issubset(ALLOWED_MEMBERS), "Unexpected payload member set")
+    has_custom = ("profile-custom.json" in keys) or ("core-custom" in keys)
+    if has_custom:
+        need(set(OPTIONAL_CUSTOM).issubset(keys), "Incomplete custom build members")
+    return tuple(sorted(keys))
 
 
 def need(condition, message):
@@ -25,11 +36,12 @@ def verify(data, pin):
 
 def materialize(destination, payload, manifest):
     need(manifest["format"] == "NX1-PC42-R2", "Unsupported computer package")
-    need(set(payload) == set(manifest["payload"]) == set(MEMBERS), "Unexpected payload member set")
+    members = expected_members(manifest)
+    need(set(payload) == set(members), "Unexpected payload member set")
     need(destination.is_absolute() and destination.resolve() == destination and
          destination.is_dir() and not list(destination.iterdir()), "Destination is not empty/canonical")
     decoded = {}
-    for name in MEMBERS:
+    for name in members:
         data = base64.b64decode(payload[name], validate=True)
         verify(data, manifest["payload"][name])
         decoded[name] = data
@@ -73,7 +85,7 @@ def validate_units(bundle, pc, portable):
 def main(request):
     need(request["action"] in ("check", "install", "status", "commit", "restore"), "Unknown action")
     need(request["manifest"]["format"] == "NX1-PC42-R2", "Unknown package format")
-    need(set(request["manifest"]["payload"]) == set(MEMBERS), "Unknown package manifest")
+    expected_members(request["manifest"])
     need(os.geteuid() == 0 and os.uname().machine == "armv7l", "Requires root on the supported ARMv7 box")
     serial = Path("/proc/device-tree/serial-number").read_bytes().rstrip(b"\0").decode("ascii")
     boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
@@ -90,8 +102,10 @@ def main(request):
         for name in ("pc42.py", "portable37.py", "fs37.py"):
             verify((TX / name).read_bytes(), request["manifest"]["payload"][name])
         profile_bytes = (TX / "profile.json").read_bytes()
+        profile_names = [n for n in ("profile-old2036.json", "profile-new2036.json", "profile-custom.json")
+                         if n in request["manifest"]["payload"]]
         need(any(hashlib.sha256(profile_bytes).hexdigest() == request["manifest"]["payload"][name]["sha256"]
-                 for name in ("profile-old2036.json", "profile-new2036.json")), "Unknown installed profile")
+                 for name in profile_names), "Unknown installed profile")
         sys.path.insert(0, str(TX))
         import pc42
         fx = pc42.NativeEffects()

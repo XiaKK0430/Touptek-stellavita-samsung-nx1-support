@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import fs37 as fs
 
-BUILDS = ("old2036", "new2036")
+BUILDS = ("old2036", "new2036", "custom")
 CORE = "usr/local/astrostation/bin/as_core"
 DAEMON = "usr/local/astrostation/bin/as_daemon"
 
@@ -22,6 +22,8 @@ def choose(root, bundle):
     matches = []
     for build in BUILDS:
         path = bundle / ("profile-" + build + ".json")
+        if build == "custom" and not path.exists():
+            continue
         fs.identity(path)
         profile = json.loads(path.read_bytes())
         if actual_core in (profile["stock_core"], profile["core"]) and actual_daemon == profile["daemon"]:

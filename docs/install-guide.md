@@ -1,15 +1,15 @@
-# 详细构建、安装与回滚指南
+# 详细构建、安装、升级重装与回滚指南
 
-本文面向已拥有受支持 StellaVita（ARMv7 / 官方 2.0.36）且具备**合法授权 SSH 与免密 `sudo`** 的用户，说明如何从零复现完整安装包、安全安装、验收确认以及一键还原。
+本文说明如何为 ARMv7 StellaVita（2.x 固件）准备安装包、完成安装试运行与永久确认，以及在官方固件升级后重新安装或一键还原。
 
 ---
 
-## 一、环境与安全前提
+## 一、环境与前提
 
-1. **Windows 电脑**：Windows 10/11，已安装系统自带 OpenSSH Client（PowerShell 运行 `Get-Command ssh.exe` 可找到）以及 Python 3.9+。
-2. **受支持的 StellaVita 版本**：仅支持以下两个精确 ARMv7 官方 `2.0.36` 构建（其他版本会被自动拒绝）：
-   - `old2036`：`as_core` SHA-256 `77874f56dcb45b926a0d78ad462e64117febf6dc03d78a7fa41285b65da9ed18`
-   - `new2036`：`as_core` SHA-256 `ec7c9c6e1c410baafa451813309ab50c5ecac2915782950bb31555b10929979d`
+1. **Windows 电脑**：Windows 10/11，系统自带 OpenSSH Client（PowerShell 运行 `Get-Command ssh.exe` 可找到）及 Python 3.9+。
+2. **受支持的 StellaVita 版本**：ARMv7（`armhf`）+ `systemd` 的 StellaVita 2.x 固件。
+   - `patch_as_core.py` 会通过 ARMv7 指令与虚表特征唯一匹配目标地址，自动适配兼容的 2.x 固件版本（2.0.36 `old2036` / `new2036` 已完成完整实机验收；若遇到不兼容的结构差异会自动拒绝，不会强行写入）。
+   - 如果未来官方固件升级修改了 `libgphoto2` 版本目录（不再是 `2.5.32.1`），`Prepare-FromBox.ps1` 会给出提示，此时用 `STOCK_PTP2_PATH=<新路径> bash adapter/build-adapters.sh` 重新编译 `stock-ptp.so` 即可。
 3. **SSH 凭据与指纹**：
    - 如果你的盒子尚未配置 SSH 公钥，请先阅读 [`docs/cm4-ssh-setup.md`](./cm4-ssh-setup.md)，使用树莓派官方 `rpiboot`（参照 [`open-astro/openastro-touptek-stellavita`](https://github.com/open-astro/openastro-touptek-stellavita) 的 CM4 载板说明）为自己盒子的 `pi` 账号写入个人 SSH 公钥，并顺手获取主机公钥与原厂基础文件；
    - 必须准备经可信渠道核对过的 `known_hosts` 文件，`Install-NX1.ps1` 强制启用 `StrictHostKeyChecking=yes`，会拒绝未知主机指纹；
@@ -184,4 +184,14 @@ $candidate = '<Status 输出的新 core_sha256>'
      -ConfirmCoreSha256 $candidate
    ```
 
-控制器会校验备份完整性、原子换回原厂文件并触发一次普通重启。若后续官方 OTA 或人工操作修改了系统文件或备份，控制器会拒绝覆盖未知内容并保留现场记录，避免破坏系统。
+控制器会校验备份完整性、原子换回原厂文件并触发一次普通重启。若后续官方 OTA 或人工操作修改了系统文件或备份，控制器会拒绝覆盖未知内容并保留现场记录。
+
+---
+
+## 六、官方固件升级后重新安装
+
+官方 OTA 升级通常会覆盖 `as_core` 并恢复原厂程序。升级完成后如需恢复 NX1 支持：
+
+1. 若盒子上还留有旧版本安装事务目录 `/var/lib/stellavita-nx1-pc42` 与 `/var/lib/stellavita-nx1-update`，先将它们移到备份目录（例如 `sudo mv /var/lib/stellavita-nx1-pc42 /var/lib/stellavita-nx1-update /var/lib/stellavita-nx1-history/`）；
+2. 重新执行第三步的 `Prepare-FromBox.ps1`（自动拉取新版本固件的 `as_core` 并在本地打补丁）；
+3. 重新执行第四步的 `Check` → `Install` → 试拍验证 → `Commit`。
