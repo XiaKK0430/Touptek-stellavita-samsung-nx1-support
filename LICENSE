@@ -1,0 +1,16 @@
+# Licensing
+
+This repository contains two categories of open-source work:
+
+1. **Modified `libgphoto2` camera driver (`libgphoto2/`)**
+   Licensed under the **GNU Lesser General Public License v2.1 or later (LGPL-2.1-or-later)**, matching upstream `libgphoto2`.
+   Full text: [`COPYING.LGPL-2.1`](./COPYING.LGPL-2.1).
+   Upstream base: `gphoto/libgphoto2` commit `c657244`.
+
+2. **Original adapter, ELF patcher, installer scripts, tests, and documentation (`adapter/`, `core-patcher/`, `installer/`, `docs/`, `README.md`)**
+   Licensed under the **MIT License**.
+   Full text: [`LICENSE-MIT`](./LICENSE-MIT).
+
+## Third-Party / Vendor Notice
+
+This is an independent community project and is not affiliated with, endorsed by, or supported by ToupTek or Samsung. No proprietary ToupTek/StellaVita binaries, firmware packages, APKs, or device credentials are included in this repository.

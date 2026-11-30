@@ -1,0 +1,1592 @@
+{
+  "architecture": "armv7l",
+  "archive": {
+    "bytes": 2748221,
+    "sha256": "521aef567d1422024d1e3622fee11335e8aec5e34e14e4e79dfa5e0128eeb432"
+  },
+  "baseline": [
+    {
+      "bytes": 146888,
+      "path": "/usr/lib/arm-linux-gnueabihf/ld-2.31.so",
+      "sha256": "29bf140eb8500100f3ec90ff1c26a0b55f085ee4c2c257d085e724dd3756d255"
+    },
+    {
+      "bytes": 1321488,
+      "path": "/usr/lib/arm-linux-gnueabihf/libc-2.31.so",
+      "sha256": "1f03a530a926b63f2d7c73a662039c944807733e4420831cf7d71e651d52bd72"
+    },
+    {
+      "bytes": 13864,
+      "path": "/usr/lib/arm-linux-gnueabihf/libdl-2.31.so",
+      "sha256": "47f812d7641baaba463e4448b14ff857cc6525bf112617753a028c66ada88ec1"
+    },
+    {
+      "bytes": 116324,
+      "path": "/usr/lib/arm-linux-gnueabihf/libgcc_s.so.1",
+      "sha256": "9c0548f1239c1adca41f80fa60bff6da6460168455390730fcb6385798ac6fde"
+    },
+    {
+      "bytes": 30352,
+      "path": "/usr/lib/arm-linux-gnueabihf/libltdl.so.7.3.1",
+      "sha256": "81628d77ecd021df6c43659393c42e34dcedaca35db45a0bf6f2b69e20b925a3"
+    },
+    {
+      "bytes": 386572,
+      "path": "/usr/lib/arm-linux-gnueabihf/libm-2.31.so",
+      "sha256": "f75da1f9e27c5dd2be7b404794eb657f107c14d0d6bc6a75a007fa97fa0e96f7"
+    },
+    {
+      "bytes": 137364,
+      "path": "/usr/lib/arm-linux-gnueabihf/libpthread-2.31.so",
+      "sha256": "9d28c6a3669f8b786fdf858f47db730744c0a041e10fa1274c25cece236797e5"
+    },
+    {
+      "bytes": 4527992,
+      "path": "/usr/lib/arm-linux-gnueabihf/libraw.so.23.0.0",
+      "sha256": "1c861e3c9108f93f4bfa95ec09c2c48ed63ba4b79bb45c8d9ad2f5c17f309b5e"
+    },
+    {
+      "bytes": 107868,
+      "path": "/usr/lib/arm-linux-gnueabihf/librawproc.so",
+      "sha256": "789efc30aae56ee41e5aebec423593d78e8f570c569870d02e87e8353ff16fa8"
+    },
+    {
+      "bytes": 30676,
+      "path": "/usr/lib/arm-linux-gnueabihf/librt-2.31.so",
+      "sha256": "1d086ae4ff79add3f859f4486ad2601928a7f7d9edecc0cf5aa910dee64ff99e"
+    },
+    {
+      "bytes": 1532776,
+      "path": "/usr/lib/arm-linux-gnueabihf/libstdc++.so.6.0.28",
+      "sha256": "96324477317518e9a361c2f0b0239bb9c1e3f634de0be2cf6ce45dafcf7f1dc0"
+    },
+    {
+      "bytes": 96192,
+      "path": "/usr/lib/arm-linux-gnueabihf/libusb-1.0.so.0.3.0",
+      "sha256": "5f0448e2fd3fa275b09948fabc7ee89137949407739106f29ae00379cfad6bb9"
+    },
+    {
+      "bytes": 452180,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2.so.6.4.0",
+      "sha256": "75221a952b59e0b23f288339699787b0900fa84cee884a49a024f0f8a5693b59"
+    },
+    {
+      "bytes": 32080,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/adc65.so",
+      "sha256": "2e279d17762939ddc05febd26bd27a170822460af64495e459299df76db426a5"
+    },
+    {
+      "bytes": 45028,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/agfa_cl20.so",
+      "sha256": "a64502e13da1b04eb2fa14637707c2e7a95b86f691ef602cb4f11791a09363b0"
+    },
+    {
+      "bytes": 37904,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/aox.so",
+      "sha256": "6776cb7fc2bc8673255862a14fb3c5e6a00cb94f13ce5f44bfc7abdd5b622fc6"
+    },
+    {
+      "bytes": 227656,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/ax203.so",
+      "sha256": "d425065fbf737aefece638965346a6fed3ac5375576c203dd7473e908e162782"
+    },
+    {
+      "bytes": 34448,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/barbie.so",
+      "sha256": "874da9b97168c996f67aba79368af6aff86c741cd38bef9a2256dd1b4512c5bf"
+    },
+    {
+      "bytes": 373980,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/canon.so",
+      "sha256": "e073e8ab532a00ffcd955318508f8212de69790a20f8e0fe1ac400aa583d02b3"
+    },
+    {
+      "bytes": 68208,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/casio_qv.so",
+      "sha256": "087312f69f846c76ac8218a0b0c15d762d91a272fd867303890a0b9b8038c359"
+    },
+    {
+      "bytes": 46352,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/clicksmart310.so",
+      "sha256": "996fc7dae83d223aaefc971f91bd6e09c6681779f6184f6adb3374511e4601dc"
+    },
+    {
+      "bytes": 71556,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/digigr8.so",
+      "sha256": "baec4f941cfd7f8632e211780a234156898104cac2d2fbd68f19a462a2db8d44"
+    },
+    {
+      "bytes": 71156,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/digita.so",
+      "sha256": "a0fb0d60345d6495a2440f960fd05c85c9e6287923071c1eda022ce730621e80"
+    },
+    {
+      "bytes": 116960,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/dimagev.so",
+      "sha256": "7b4b2e78b72be737a98a7b6f0c690712de7a208059f3b07497c5cf9ae4b3a258"
+    },
+    {
+      "bytes": 89240,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/dimera3500.so",
+      "sha256": "fdaad6ec0e7c032f9fbbb3063c7c23ef1639047b2ce738d919ba748d45de08be"
+    },
+    {
+      "bytes": 58488,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/directory.so",
+      "sha256": "c3bd29763311fba5be4faead7d350dd945807948a3b09087f2ca01de1581ded8"
+    },
+    {
+      "bytes": 99464,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/docupen.so",
+      "sha256": "58bad56107ff1ac44477b93f0892f1664ba3228c3d169dfbdd1e3f7a38ecb0d8"
+    },
+    {
+      "bytes": 34172,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/enigma13.so",
+      "sha256": "b119a9d4857bc7475537b6c3e901911e673169fee28cde71c216a15b83822b1f"
+    },
+    {
+      "bytes": 80220,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/fuji.so",
+      "sha256": "bb4ec2d16bfe888dbfc91c463a9d42a9c45bb7f2358eec11123fc833b742a105"
+    },
+    {
+      "bytes": 54160,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/gsmart300.so",
+      "sha256": "70c1c687bd7c6334313324480b413473ee7c526c0688b791cfee58a7eacb76e9"
+    },
+    {
+      "bytes": 53232,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/hp215.so",
+      "sha256": "f91324c114ee88240089b5170e4f78825aed2eca2ebc062150ca6c66fc499e08"
+    },
+    {
+      "bytes": 37140,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/iclick.so",
+      "sha256": "21e2cf2fb78ed3c020c17b7ece655fa0a78a8d0d8123729a1fdb466483696185"
+    },
+    {
+      "bytes": 67696,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/jamcam.so",
+      "sha256": "fbfd875dc8d39b32047f5ba855e2382877a6aed05d37f81d0ba9f94b41641843"
+    },
+    {
+      "bytes": 70812,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/jd11.so",
+      "sha256": "f148489cca19490f1713233cef2287a477ea866af0a45b5c08531c2793bb3179"
+    },
+    {
+      "bytes": 47908,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/jl2005a.so",
+      "sha256": "c83975786e48a47e3afe4b1c6ff91ad871437791997f6ad29d55818a3956ac96"
+    },
+    {
+      "bytes": 83200,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/jl2005c.so",
+      "sha256": "940ff2a1feff20b6b4cbc84980ae074abd28c520a92d16617450a66a6e51e7d9"
+    },
+    {
+      "bytes": 61660,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/kodak_dc120.so",
+      "sha256": "ed6ee1921f618584f4ff103f1c8cddabdf9eda6ad529c7a85bf2fd32e464d391"
+    },
+    {
+      "bytes": 105736,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/kodak_dc210.so",
+      "sha256": "9034f7bc8053d0435b331cb9018e9c2aa83cba63a66c43f7a54316c4fe0af7b3"
+    },
+    {
+      "bytes": 69260,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/kodak_dc240.so",
+      "sha256": "0cbd68a1647d276df4065387fd44d54e40e36ae817696909bfdce0b151e5222b"
+    },
+    {
+      "bytes": 65588,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/kodak_dc3200.so",
+      "sha256": "b6dce39c69cac15f3c52aec9d46bb0215a50927d870e0b9cee21bfbc67051036"
+    },
+    {
+      "bytes": 32508,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/kodak_ez200.so",
+      "sha256": "2b4d3b36a102c4b69cf84782d63bb9299c23cbd600ad59b7759aa3cd364966b7"
+    },
+    {
+      "bytes": 133308,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/konica.so",
+      "sha256": "41ffb3396207b160d74b9461149467d3ee8a0b3bcde4f15a58cee0c1c8d126ab"
+    },
+    {
+      "bytes": 72088,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/konica_qm150.so",
+      "sha256": "eb0781eb0b086fd9dbf097827a4e03657cd7f9a0683eecf62c08cb4aaa0a9e5f"
+    },
+    {
+      "bytes": 57264,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/largan.so",
+      "sha256": "f76b6e43fbea9835e27db5823e9a006a01f74395ba7973469ce0e671f4cba759"
+    },
+    {
+      "bytes": 36976,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/lg_gsm.so",
+      "sha256": "534608b03dfca4093251fdf7398b4f411ea123c0e9e8ced92600a2206d08afdd"
+    },
+    {
+      "bytes": 98248,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/lumix.so",
+      "sha256": "c698c24df7fb65233f01b67e8770997d27c5721ab858b8eb9a55b6d49cc49a91"
+    },
+    {
+      "bytes": 64948,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/mars.so",
+      "sha256": "a1f6c59f28ba6224ac92384ce310315adc50d98b75879840fdd5a9882e7c1f57"
+    },
+    {
+      "bytes": 86872,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/mustek.so",
+      "sha256": "c39a4c6a75c7b74b1c0ef29d3d839b5e38d6d0577963f50045f50c72f3438fb5"
+    },
+    {
+      "bytes": 58540,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/panasonic_coolshot.so",
+      "sha256": "dcfeeb3e7ac69fd8e0f1be01ce1e7461ad2e126ccc1e9508420491dddc1175c0"
+    },
+    {
+      "bytes": 52032,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/panasonic_dc1000.so",
+      "sha256": "5c163186902aa9552963bb70dec168c2bceee8171ea85c29b9e1bb44f93c5556"
+    },
+    {
+      "bytes": 61108,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/panasonic_dc1580.so",
+      "sha256": "7c07ce11003d31f25b82b2cc2c70feb10d58310dff48189478f113790f459d7b"
+    },
+    {
+      "bytes": 54320,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/panasonic_l859.so",
+      "sha256": "f3dbc267dcafeada11db964610423ce4ec0db7a76a64fba0991a6ac7d8c23458"
+    },
+    {
+      "bytes": 40708,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/pccam300.so",
+      "sha256": "ad2ba6d876cce6fd1f586935e018f44ccf26d5ba340118c9c23af008794eeeb1"
+    },
+    {
+      "bytes": 49056,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/pccam600.so",
+      "sha256": "7196381aead7bf76f0e0986713b7e5fd8f555137879a602c943e205ce90bf74e"
+    },
+    {
+      "bytes": 336684,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/pentax.so",
+      "sha256": "b6b76a0a639eb634fbac685eda433e8764ad9cec298b2850f66812005047875d"
+    },
+    {
+      "bytes": 51008,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/polaroid_pdc320.so",
+      "sha256": "f269e899a138b25c3c14dffa9952c5c2263a958d2338a13160189ab7ca728fcd"
+    },
+    {
+      "bytes": 70796,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/polaroid_pdc640.so",
+      "sha256": "9dbde9384ed7793f6b388a9ab4e039b779124e3fe8b3059b2d456621e7393f0c"
+    },
+    {
+      "bytes": 68468,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/polaroid_pdc700.so",
+      "sha256": "c043c178558556df2205a4cb8e057143e937f63eb3436444c888d87889d621ce"
+    },
+    {
+      "bytes": 2495096,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/ptp2.so",
+      "sha256": "59e11fb6e99170054fdb3de79a67f14daa9b50a649bdecc188c1794672115d15"
+    },
+    {
+      "bytes": 88656,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/quicktake1x0.so",
+      "sha256": "e2d04c82bfcc59458fc48afbf0fea47a9b0ba5e43603a342a1d8af47c10b5694"
+    },
+    {
+      "bytes": 119732,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/ricoh.so",
+      "sha256": "d79b1faacc717b838b186dffca74edfe96997a96838159c42121d67be162d1c5"
+    },
+    {
+      "bytes": 56876,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/ricoh_g3.so",
+      "sha256": "7f1d38e91a6f835ec9feab071b15656e4f6a68d81cbd6f0fd8cec489f8b3a39b"
+    },
+    {
+      "bytes": 37284,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/samsung.so",
+      "sha256": "33c0f6eeae55d5a0946fc81a4e24dee83e5787aa20154531e75f125b8e785e2e"
+    },
+    {
+      "bytes": 310940,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/sierra.so",
+      "sha256": "b56133f4de26ed4ea6f3ee06a908390ae4dd8e65cc7be2aa361faed0d81cc1cd"
+    },
+    {
+      "bytes": 33236,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/sipix_blink.so",
+      "sha256": "7052b05fa08909ac629bf106e4b25806ba4d68511d0d338514c39c4c7d9a02c4"
+    },
+    {
+      "bytes": 44900,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/sipix_blink2.so",
+      "sha256": "8cf9bb55954d21f60e7b1ea41ee1ff6cb91643a7150de18f109f9da7b2a09bfb"
+    },
+    {
+      "bytes": 44452,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/sipix_web2.so",
+      "sha256": "7e6dc89c5c17cb91d5967dcf4ea9d3ff693c235f6d346b1d5732996dd316a8f6"
+    },
+    {
+      "bytes": 66840,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/smal.so",
+      "sha256": "9c50b7c2c6b3a30432ad8a784fa80cd1162e400e2976a23e7ab7f265b521eb6b"
+    },
+    {
+      "bytes": 78528,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/sonix.so",
+      "sha256": "a0124f67e379c6973098d72cb57f2c9b582cf1f9a0070bb6a3c7f286316f42ff"
+    },
+    {
+      "bytes": 67884,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/sony_dscf1.so",
+      "sha256": "5c360a2136256044659efc97235c243b91b2b76c361a02857f196eee9e74e7f5"
+    },
+    {
+      "bytes": 62504,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/sony_dscf55.so",
+      "sha256": "67dc53dfa4ebf54ff28fb3a97d34e544762705fac7b2d1b32a3a812cd2135b0a"
+    },
+    {
+      "bytes": 73576,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/soundvision.so",
+      "sha256": "967641d9d9b75e7afd707f1e70d3460a06cd554f3338c404724582b520b8b926"
+    },
+    {
+      "bytes": 138692,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/spca50x.so",
+      "sha256": "bee5fd6158998fc99e9d71e33dd8c4d31f91b6e162cf4ed6c0c6de69ead9c8e6"
+    },
+    {
+      "bytes": 62524,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/sq905.so",
+      "sha256": "0448cf2ae9dfae6364cbe6762a58b2e078709a33acd269ddc83f6e2ef9b0432b"
+    },
+    {
+      "bytes": 150460,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/st2205.so",
+      "sha256": "bc519a9b7d3575e4c380a89814a26c2fd5c0e973ec750a683a6b0150b9604015"
+    },
+    {
+      "bytes": 36420,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/stv0674.so",
+      "sha256": "b3fad302e403e51dc40e604cfff6bb5a33e75039d39561b4835f6d2834ca0fdc"
+    },
+    {
+      "bytes": 92260,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/stv0680.so",
+      "sha256": "7927bd7ac9f2c5437d989642d175b718b135598624d7544fd462b5a9cc9f13e2"
+    },
+    {
+      "bytes": 42276,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/sx330z.so",
+      "sha256": "a9baf23b02527f5ed7d5796ddc2bf94439557bb3964bf4eedddaec72f72539b5"
+    },
+    {
+      "bytes": 86336,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/topfield.so",
+      "sha256": "d438546a550fc66ce720acd700578b4ed9a7f39c71b91babb929d5ead5ea3865"
+    },
+    {
+      "bytes": 43184,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/toshiba_pdrm11.so",
+      "sha256": "ee591a70feeed1adc8d8ca3197605014f70f03a35fbda0d6107ca15d68e263ff"
+    },
+    {
+      "bytes": 87900,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2/2.5.32.1/tp6801.so",
+      "sha256": "58cecb1c0288bdb8bfb51b6b24a642c25687db0e49c86656ff3ac2d540430e9c"
+    },
+    {
+      "bytes": 115612,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2_port.so.12.2.0",
+      "sha256": "d41aa9bd086eb48cce94713af2a446ba1f971c8166ab8ea566b763b339a76687"
+    },
+    {
+      "bytes": 25696,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2_port/0.12.2/disk.so",
+      "sha256": "ea526d1716ad63d513d9d0efdec06fe0976cb3eb6b54d93dfea337cda1669597"
+    },
+    {
+      "bytes": 15100,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2_port/0.12.2/ptpip.so",
+      "sha256": "878cac9714a039700f625f1654a1adce05307f9cf9a6f5db90bdffc4a3d20c94"
+    },
+    {
+      "bytes": 40544,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2_port/0.12.2/serial.so",
+      "sha256": "75c40a57f3067b917075e1c81af2c19ff4eba1241e5a2d69ba35e872ac6ac0d2"
+    },
+    {
+      "bytes": 109756,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2_port/0.12.2/usb1.so",
+      "sha256": "aaa8508dfb88142a24937b147fc4f43b2b5a8f50432b2c7d2a9cbdcb96c94e98"
+    },
+    {
+      "bytes": 29856,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2_port/0.12.2/usbdiskdirect.so",
+      "sha256": "6f9150430634e5d41d64de54e4b34e662e73390581ae98a912f652d3925ef144"
+    },
+    {
+      "bytes": 29248,
+      "path": "/usr/local/lib/arm-linux-gnueabihf/libgphoto2_port/0.12.2/usbscsi.so",
+      "sha256": "4399eb2ee52175f09cbeb5ed86d859fecd992d73b03aafab807de57cf609992b"
+    },
+    {
+      "bytes": 104356,
+      "path": "/usr/lib/arm-linux-gnueabihf/libasaf.so",
+      "sha256": "309f977a9c1409fc13086455fcf3667e868c1c15adc318a05448bd16915870a1"
+    },
+    {
+      "bytes": 34404,
+      "path": "/usr/lib/arm-linux-gnueabihf/libasdarklib.so",
+      "sha256": "d37ba706d846ef213f7de2d0f70132ef64e214f091e234564f6a763163df7a56"
+    },
+    {
+      "bytes": 95948,
+      "path": "/usr/lib/arm-linux-gnueabihf/libasflatctrl.so",
+      "sha256": "cc0eadd9c10b3026bc49ab4b4fe65f03917497d4b4ad91ab64b9998218f245ac"
+    },
+    {
+      "bytes": 317472,
+      "path": "/usr/lib/arm-linux-gnueabihf/libasguide.so",
+      "sha256": "354834f340d09dcc876bb9ff6051bfddc1ba20e154d1fd256b3ab3c23db56f18"
+    },
+    {
+      "bytes": 145388,
+      "path": "/usr/lib/arm-linux-gnueabihf/libaspolar.so",
+      "sha256": "6e2d8b74b22d05cf4b917e42f32e071fbee62e0e730b85d2a7b1dcbabfae4558"
+    },
+    {
+      "bytes": 19162392,
+      "path": "/usr/lib/arm-linux-gnueabihf/libasrpc_server.so",
+      "sha256": "26ba31078b8aba9aaadc97baaf1cbfe14ace910ac9bf805238c25774934d34b4"
+    },
+    {
+      "bytes": 235148,
+      "path": "/usr/lib/arm-linux-gnueabihf/libasrtsp.so",
+      "sha256": "67c9093147bc4503bdc6dc9066be9f93a428e8df15fc7a9ed239920b88be3b08"
+    },
+    {
+      "bytes": 13816,
+      "path": "/usr/lib/arm-linux-gnueabihf/libasser.so",
+      "sha256": "40fd5175930223e118006973235da1e2e949ff2b5f4ae145cd35caa9f923ba1d"
+    },
+    {
+      "bytes": 120768,
+      "path": "/usr/lib/arm-linux-gnueabihf/libassolver.so",
+      "sha256": "0b1b103151d80eefa177259c7e9d90885501e355865dec1096977a5311468b06"
+    },
+    {
+      "bytes": 3875368,
+      "path": "/usr/lib/arm-linux-gnueabihf/libasstack.so",
+      "sha256": "7c90142d517fbad04a6b3e2461f32e218841947cfbda24ad1daf4f0ea00ec0a0"
+    },
+    {
+      "bytes": 83828,
+      "path": "/usr/lib/arm-linux-gnueabihf/libasstarfinder.so",
+      "sha256": "c36f3aa44d0ba98c780c77de3d023cde9522a90e9c9ab4f6f779ebbce123572b"
+    },
+    {
+      "bytes": 52132,
+      "path": "/usr/lib/arm-linux-gnueabihf/libasstretch.so",
+      "sha256": "f4f4eef26f4e6bc70472fa45615368e6366587d53b299294d925169d12494a1d"
+    }
+  ],
+  "changes": [
+    "NX1 RAW/Bulb/ISO integration",
+    "NX1 nominal3.63um sensor metadata"
+  ],
+  "core": {
+    "bytes": 3215360,
+    "sha256": "2e8009d8a3bc07ce71ad6d372d8853df34629bb3010184ddd67b9f4062166466"
+  },
+  "daemon": {
+    "bytes": 1997340,
+    "sha256": "f8219a15b044a84396919159497c421cca7e726a0878db760f5e108eb6da8b9a"
+  },
+  "format": 1,
+  "init": {
+    "bytes": 843,
+    "sha256": "663e2275cb2385729888b4f496187da29baaafcb51896788e4497aeeead1700a"
+  },
+  "members": [
+    {
+      "bytes": 961060,
+      "member": "opt/stellavita-nx1/backends/ptp2-nx1.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "37ecf8e24db61f816efddf14f7d217ee581e34a2b995b1cd088198faaad9927c"
+    },
+    {
+      "bytes": 32080,
+      "member": "opt/stellavita-nx1/camlibs/adc65.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "2e279d17762939ddc05febd26bd27a170822460af64495e459299df76db426a5"
+    },
+    {
+      "bytes": 45028,
+      "member": "opt/stellavita-nx1/camlibs/agfa_cl20.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "a64502e13da1b04eb2fa14637707c2e7a95b86f691ef602cb4f11791a09363b0"
+    },
+    {
+      "bytes": 37904,
+      "member": "opt/stellavita-nx1/camlibs/aox.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "6776cb7fc2bc8673255862a14fb3c5e6a00cb94f13ce5f44bfc7abdd5b622fc6"
+    },
+    {
+      "bytes": 227656,
+      "member": "opt/stellavita-nx1/camlibs/ax203.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "d425065fbf737aefece638965346a6fed3ac5375576c203dd7473e908e162782"
+    },
+    {
+      "bytes": 34448,
+      "member": "opt/stellavita-nx1/camlibs/barbie.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "874da9b97168c996f67aba79368af6aff86c741cd38bef9a2256dd1b4512c5bf"
+    },
+    {
+      "bytes": 373980,
+      "member": "opt/stellavita-nx1/camlibs/canon.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "e073e8ab532a00ffcd955318508f8212de69790a20f8e0fe1ac400aa583d02b3"
+    },
+    {
+      "bytes": 68208,
+      "member": "opt/stellavita-nx1/camlibs/casio_qv.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "087312f69f846c76ac8218a0b0c15d762d91a272fd867303890a0b9b8038c359"
+    },
+    {
+      "bytes": 46352,
+      "member": "opt/stellavita-nx1/camlibs/clicksmart310.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "996fc7dae83d223aaefc971f91bd6e09c6681779f6184f6adb3374511e4601dc"
+    },
+    {
+      "bytes": 71556,
+      "member": "opt/stellavita-nx1/camlibs/digigr8.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "baec4f941cfd7f8632e211780a234156898104cac2d2fbd68f19a462a2db8d44"
+    },
+    {
+      "bytes": 71156,
+      "member": "opt/stellavita-nx1/camlibs/digita.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "a0fb0d60345d6495a2440f960fd05c85c9e6287923071c1eda022ce730621e80"
+    },
+    {
+      "bytes": 116960,
+      "member": "opt/stellavita-nx1/camlibs/dimagev.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "7b4b2e78b72be737a98a7b6f0c690712de7a208059f3b07497c5cf9ae4b3a258"
+    },
+    {
+      "bytes": 89240,
+      "member": "opt/stellavita-nx1/camlibs/dimera3500.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "fdaad6ec0e7c032f9fbbb3063c7c23ef1639047b2ce738d919ba748d45de08be"
+    },
+    {
+      "bytes": 58488,
+      "member": "opt/stellavita-nx1/camlibs/directory.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "c3bd29763311fba5be4faead7d350dd945807948a3b09087f2ca01de1581ded8"
+    },
+    {
+      "bytes": 99464,
+      "member": "opt/stellavita-nx1/camlibs/docupen.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "58bad56107ff1ac44477b93f0892f1664ba3228c3d169dfbdd1e3f7a38ecb0d8"
+    },
+    {
+      "bytes": 34172,
+      "member": "opt/stellavita-nx1/camlibs/enigma13.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "b119a9d4857bc7475537b6c3e901911e673169fee28cde71c216a15b83822b1f"
+    },
+    {
+      "bytes": 80220,
+      "member": "opt/stellavita-nx1/camlibs/fuji.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "bb4ec2d16bfe888dbfc91c463a9d42a9c45bb7f2358eec11123fc833b742a105"
+    },
+    {
+      "bytes": 54160,
+      "member": "opt/stellavita-nx1/camlibs/gsmart300.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "70c1c687bd7c6334313324480b413473ee7c526c0688b791cfee58a7eacb76e9"
+    },
+    {
+      "bytes": 53232,
+      "member": "opt/stellavita-nx1/camlibs/hp215.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "f91324c114ee88240089b5170e4f78825aed2eca2ebc062150ca6c66fc499e08"
+    },
+    {
+      "bytes": 37140,
+      "member": "opt/stellavita-nx1/camlibs/iclick.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "21e2cf2fb78ed3c020c17b7ece655fa0a78a8d0d8123729a1fdb466483696185"
+    },
+    {
+      "bytes": 67696,
+      "member": "opt/stellavita-nx1/camlibs/jamcam.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "fbfd875dc8d39b32047f5ba855e2382877a6aed05d37f81d0ba9f94b41641843"
+    },
+    {
+      "bytes": 70812,
+      "member": "opt/stellavita-nx1/camlibs/jd11.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "f148489cca19490f1713233cef2287a477ea866af0a45b5c08531c2793bb3179"
+    },
+    {
+      "bytes": 47908,
+      "member": "opt/stellavita-nx1/camlibs/jl2005a.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "c83975786e48a47e3afe4b1c6ff91ad871437791997f6ad29d55818a3956ac96"
+    },
+    {
+      "bytes": 83200,
+      "member": "opt/stellavita-nx1/camlibs/jl2005c.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "940ff2a1feff20b6b4cbc84980ae074abd28c520a92d16617450a66a6e51e7d9"
+    },
+    {
+      "bytes": 61660,
+      "member": "opt/stellavita-nx1/camlibs/kodak_dc120.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "ed6ee1921f618584f4ff103f1c8cddabdf9eda6ad529c7a85bf2fd32e464d391"
+    },
+    {
+      "bytes": 105736,
+      "member": "opt/stellavita-nx1/camlibs/kodak_dc210.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "9034f7bc8053d0435b331cb9018e9c2aa83cba63a66c43f7a54316c4fe0af7b3"
+    },
+    {
+      "bytes": 69260,
+      "member": "opt/stellavita-nx1/camlibs/kodak_dc240.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "0cbd68a1647d276df4065387fd44d54e40e36ae817696909bfdce0b151e5222b"
+    },
+    {
+      "bytes": 65588,
+      "member": "opt/stellavita-nx1/camlibs/kodak_dc3200.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "b6dce39c69cac15f3c52aec9d46bb0215a50927d870e0b9cee21bfbc67051036"
+    },
+    {
+      "bytes": 32508,
+      "member": "opt/stellavita-nx1/camlibs/kodak_ez200.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "2b4d3b36a102c4b69cf84782d63bb9299c23cbd600ad59b7759aa3cd364966b7"
+    },
+    {
+      "bytes": 133308,
+      "member": "opt/stellavita-nx1/camlibs/konica.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "41ffb3396207b160d74b9461149467d3ee8a0b3bcde4f15a58cee0c1c8d126ab"
+    },
+    {
+      "bytes": 72088,
+      "member": "opt/stellavita-nx1/camlibs/konica_qm150.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "eb0781eb0b086fd9dbf097827a4e03657cd7f9a0683eecf62c08cb4aaa0a9e5f"
+    },
+    {
+      "bytes": 57264,
+      "member": "opt/stellavita-nx1/camlibs/largan.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "f76b6e43fbea9835e27db5823e9a006a01f74395ba7973469ce0e671f4cba759"
+    },
+    {
+      "bytes": 36976,
+      "member": "opt/stellavita-nx1/camlibs/lg_gsm.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "534608b03dfca4093251fdf7398b4f411ea123c0e9e8ced92600a2206d08afdd"
+    },
+    {
+      "bytes": 98248,
+      "member": "opt/stellavita-nx1/camlibs/lumix.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "c698c24df7fb65233f01b67e8770997d27c5721ab858b8eb9a55b6d49cc49a91"
+    },
+    {
+      "bytes": 64948,
+      "member": "opt/stellavita-nx1/camlibs/mars.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "a1f6c59f28ba6224ac92384ce310315adc50d98b75879840fdd5a9882e7c1f57"
+    },
+    {
+      "bytes": 86872,
+      "member": "opt/stellavita-nx1/camlibs/mustek.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "c39a4c6a75c7b74b1c0ef29d3d839b5e38d6d0577963f50045f50c72f3438fb5"
+    },
+    {
+      "bytes": 11368,
+      "member": "opt/stellavita-nx1/camlibs/nx1-only.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "cc92da11205ffbc7412b0f03659a5589062e99406ea0faed3cf17fea87285b8d"
+    },
+    {
+      "bytes": 58540,
+      "member": "opt/stellavita-nx1/camlibs/panasonic_coolshot.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "dcfeeb3e7ac69fd8e0f1be01ce1e7461ad2e126ccc1e9508420491dddc1175c0"
+    },
+    {
+      "bytes": 52032,
+      "member": "opt/stellavita-nx1/camlibs/panasonic_dc1000.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "5c163186902aa9552963bb70dec168c2bceee8171ea85c29b9e1bb44f93c5556"
+    },
+    {
+      "bytes": 61108,
+      "member": "opt/stellavita-nx1/camlibs/panasonic_dc1580.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "7c07ce11003d31f25b82b2cc2c70feb10d58310dff48189478f113790f459d7b"
+    },
+    {
+      "bytes": 54320,
+      "member": "opt/stellavita-nx1/camlibs/panasonic_l859.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "f3dbc267dcafeada11db964610423ce4ec0db7a76a64fba0991a6ac7d8c23458"
+    },
+    {
+      "bytes": 40708,
+      "member": "opt/stellavita-nx1/camlibs/pccam300.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "ad2ba6d876cce6fd1f586935e018f44ccf26d5ba340118c9c23af008794eeeb1"
+    },
+    {
+      "bytes": 49056,
+      "member": "opt/stellavita-nx1/camlibs/pccam600.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "7196381aead7bf76f0e0986713b7e5fd8f555137879a602c943e205ce90bf74e"
+    },
+    {
+      "bytes": 336684,
+      "member": "opt/stellavita-nx1/camlibs/pentax.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "b6b76a0a639eb634fbac685eda433e8764ad9cec298b2850f66812005047875d"
+    },
+    {
+      "bytes": 51008,
+      "member": "opt/stellavita-nx1/camlibs/polaroid_pdc320.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "f269e899a138b25c3c14dffa9952c5c2263a958d2338a13160189ab7ca728fcd"
+    },
+    {
+      "bytes": 70796,
+      "member": "opt/stellavita-nx1/camlibs/polaroid_pdc640.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "9dbde9384ed7793f6b388a9ab4e039b779124e3fe8b3059b2d456621e7393f0c"
+    },
+    {
+      "bytes": 68468,
+      "member": "opt/stellavita-nx1/camlibs/polaroid_pdc700.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "c043c178558556df2205a4cb8e057143e937f63eb3436444c888d87889d621ce"
+    },
+    {
+      "bytes": 88656,
+      "member": "opt/stellavita-nx1/camlibs/quicktake1x0.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "e2d04c82bfcc59458fc48afbf0fea47a9b0ba5e43603a342a1d8af47c10b5694"
+    },
+    {
+      "bytes": 119732,
+      "member": "opt/stellavita-nx1/camlibs/ricoh.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "d79b1faacc717b838b186dffca74edfe96997a96838159c42121d67be162d1c5"
+    },
+    {
+      "bytes": 56876,
+      "member": "opt/stellavita-nx1/camlibs/ricoh_g3.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "7f1d38e91a6f835ec9feab071b15656e4f6a68d81cbd6f0fd8cec489f8b3a39b"
+    },
+    {
+      "bytes": 37284,
+      "member": "opt/stellavita-nx1/camlibs/samsung.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "33c0f6eeae55d5a0946fc81a4e24dee83e5787aa20154531e75f125b8e785e2e"
+    },
+    {
+      "bytes": 310940,
+      "member": "opt/stellavita-nx1/camlibs/sierra.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "b56133f4de26ed4ea6f3ee06a908390ae4dd8e65cc7be2aa361faed0d81cc1cd"
+    },
+    {
+      "bytes": 33236,
+      "member": "opt/stellavita-nx1/camlibs/sipix_blink.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "7052b05fa08909ac629bf106e4b25806ba4d68511d0d338514c39c4c7d9a02c4"
+    },
+    {
+      "bytes": 44900,
+      "member": "opt/stellavita-nx1/camlibs/sipix_blink2.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "8cf9bb55954d21f60e7b1ea41ee1ff6cb91643a7150de18f109f9da7b2a09bfb"
+    },
+    {
+      "bytes": 44452,
+      "member": "opt/stellavita-nx1/camlibs/sipix_web2.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "7e6dc89c5c17cb91d5967dcf4ea9d3ff693c235f6d346b1d5732996dd316a8f6"
+    },
+    {
+      "bytes": 66840,
+      "member": "opt/stellavita-nx1/camlibs/smal.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "9c50b7c2c6b3a30432ad8a784fa80cd1162e400e2976a23e7ab7f265b521eb6b"
+    },
+    {
+      "bytes": 78528,
+      "member": "opt/stellavita-nx1/camlibs/sonix.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "a0124f67e379c6973098d72cb57f2c9b582cf1f9a0070bb6a3c7f286316f42ff"
+    },
+    {
+      "bytes": 67884,
+      "member": "opt/stellavita-nx1/camlibs/sony_dscf1.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "5c360a2136256044659efc97235c243b91b2b76c361a02857f196eee9e74e7f5"
+    },
+    {
+      "bytes": 62504,
+      "member": "opt/stellavita-nx1/camlibs/sony_dscf55.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "67dc53dfa4ebf54ff28fb3a97d34e544762705fac7b2d1b32a3a812cd2135b0a"
+    },
+    {
+      "bytes": 73576,
+      "member": "opt/stellavita-nx1/camlibs/soundvision.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "967641d9d9b75e7afd707f1e70d3460a06cd554f3338c404724582b520b8b926"
+    },
+    {
+      "bytes": 138692,
+      "member": "opt/stellavita-nx1/camlibs/spca50x.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "bee5fd6158998fc99e9d71e33dd8c4d31f91b6e162cf4ed6c0c6de69ead9c8e6"
+    },
+    {
+      "bytes": 62524,
+      "member": "opt/stellavita-nx1/camlibs/sq905.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "0448cf2ae9dfae6364cbe6762a58b2e078709a33acd269ddc83f6e2ef9b0432b"
+    },
+    {
+      "bytes": 150460,
+      "member": "opt/stellavita-nx1/camlibs/st2205.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "bc519a9b7d3575e4c380a89814a26c2fd5c0e973ec750a683a6b0150b9604015"
+    },
+    {
+      "bytes": 11264,
+      "member": "opt/stellavita-nx1/camlibs/stock-ptp.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "058794bcf34d208d8ce006cefe300336b224406071df0763d94723a83cccb03e"
+    },
+    {
+      "bytes": 36420,
+      "member": "opt/stellavita-nx1/camlibs/stv0674.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "b3fad302e403e51dc40e604cfff6bb5a33e75039d39561b4835f6d2834ca0fdc"
+    },
+    {
+      "bytes": 92260,
+      "member": "opt/stellavita-nx1/camlibs/stv0680.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "7927bd7ac9f2c5437d989642d175b718b135598624d7544fd462b5a9cc9f13e2"
+    },
+    {
+      "bytes": 42276,
+      "member": "opt/stellavita-nx1/camlibs/sx330z.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "a9baf23b02527f5ed7d5796ddc2bf94439557bb3964bf4eedddaec72f72539b5"
+    },
+    {
+      "bytes": 86336,
+      "member": "opt/stellavita-nx1/camlibs/topfield.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "d438546a550fc66ce720acd700578b4ed9a7f39c71b91babb929d5ead5ea3865"
+    },
+    {
+      "bytes": 43184,
+      "member": "opt/stellavita-nx1/camlibs/toshiba_pdrm11.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "ee591a70feeed1adc8d8ca3197605014f70f03a35fbda0d6107ca15d68e263ff"
+    },
+    {
+      "bytes": 87900,
+      "member": "opt/stellavita-nx1/camlibs/tp6801.so",
+      "metadata": {
+        "gid": 0,
+        "gname": "",
+        "linkname": "",
+        "mode": 384,
+        "mtime": 0,
+        "type": "0",
+        "uid": 0,
+        "uname": ""
+      },
+      "sha256": "58cecb1c0288bdb8bfb51b6b24a642c25687db0e49c86656ff3ac2d540430e9c"
+    }
+  ],
+  "newer_official_build_with_same_version_label_is_not_implicitly_supported": true,
+  "release": "NX1-R2",
+  "service": {
+    "bytes": 352,
+    "sha256": "9e8fffe93d6d2a96565c110994d336633c36e333082bf56fb31f18f605ae5159"
+  },
+  "stock_core": {
+    "bytes": 3098120,
+    "sha256": "ec7c9c6e1c410baafa451813309ab50c5ecac2915782950bb31555b10929979d"
+  },
+  "stock_init": {
+    "bytes": 792,
+    "sha256": "d48c5ef8591c37d3ea1e93cf5a665cd6c872f6f3935c9332e1e938662bfca1b9"
+  }
+}

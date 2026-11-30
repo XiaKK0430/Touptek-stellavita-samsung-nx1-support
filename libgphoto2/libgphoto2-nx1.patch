@@ -1,0 +1,890 @@
+--- a/camlibs/ptp2/config.c
++++ b/camlibs/ptp2/config.c
+@@ -44,6 +44,7 @@
+ #include "ptp.h"
+ #include "ptp-bugs.h"
+ #include "ptp-private.h"
++#include "samsung-nx.h"
+ 
+ #ifdef __GNUC__
+ # define __unused__ __attribute__((unused))
+@@ -3332,6 +3333,157 @@
+ 	return GP_ERROR;
+ }
+ 
++static int
++_get_Samsung_NX_Enum(CONFIG_GET_ARGS)
++{
++	PTPParams *params = &camera->pl->params;
++	GPContext *context = ((PTPData *) params->data)->context;
++	PTPDevicePropDesc descriptor;
++	unsigned int i;
++	int ret;
++	char value[32];
++
++	C_PTP_REP(ptp_samsung_nx_get_property_descriptor(params, menu->propid, &descriptor));
++	ret = gp_widget_new(GP_WIDGET_RADIO, _(menu->label), widget);
++	if (ret < GP_OK) goto out;
++	ret = gp_widget_set_name(*widget, menu->name);
++	if (ret < GP_OK) goto out;
++	for (i = 0; i < descriptor.FORM.Enum.NumberOfValues; i++) {
++		const char *choice;
++		int selected;
++
++		if (descriptor.DataType == PTP_DTC_UINT16) {
++			uint16_t iso = descriptor.FORM.Enum.SupportedValue[i].u16;
++			snprintf(value, sizeof(value), "%u", iso);
++			choice = iso == 0xffff ? _("Auto") : value;
++			selected = iso == descriptor.CurrentValue.u16;
++		} else {
++			choice = descriptor.FORM.Enum.SupportedValue[i].str;
++			selected = !strcmp(choice, descriptor.CurrentValue.str);
++		}
++		ret = gp_widget_add_choice(*widget, choice);
++		if (ret < GP_OK) goto out;
++		if (selected) {
++			ret = gp_widget_set_value(*widget, choice);
++			if (ret < GP_OK) goto out;
++		}
++	}
++	ret = gp_widget_set_readonly(*widget, descriptor.GetSet == PTP_DPGS_Get);
++out:
++	ptp_free_devicepropdesc(&descriptor);
++	if (ret < GP_OK && *widget) {
++		gp_widget_free(*widget);
++		*widget = NULL;
++	}
++	return ret;
++}
++
++static int
++_get_Samsung_NX_Quality(CONFIG_GET_ARGS)
++{
++	PTPParams *params = &camera->pl->params;
++	GPContext *context = ((PTPData *)params->data)->context;
++	PTPDevicePropDesc descriptor;
++	char value[32];
++	int ret;
++
++	*widget = NULL;
++	/* Fresh 901B/5004 plus full typed descriptor validation; never the
++	 * generic cached getter or a broad RAW-bit test. No quality writes. */
++	C_PTP_REP(ptp_samsung_nx_get_property_descriptor(params, PTP_DPC_CompressionSetting, &descriptor));
++	if (descriptor.CurrentValue.u8 == 0x84)
++		strcpy(value, "RAW");
++	else
++		snprintf(value, sizeof(value), "Not RAW (0x%02x)", descriptor.CurrentValue.u8);
++	ret = gp_widget_new(GP_WIDGET_TEXT, _(menu->label), widget);
++	if (ret != GP_OK) goto out;
++	ret = gp_widget_set_name(*widget, menu->name);
++	if (ret != GP_OK) goto out;
++	ret = gp_widget_set_value(*widget, value);
++	if (ret != GP_OK) goto out;
++	ret = gp_widget_set_readonly(*widget, 1);
++out:
++	ptp_free_devicepropdesc(&descriptor);
++	if (ret != GP_OK && *widget) {
++		gp_widget_free(*widget);
++		*widget = NULL;
++	}
++	return ret;
++}
++
++static int
++_put_Samsung_NX_ISO(CONFIG_PUT_ARGS)
++{
++	PTPParams *params = &camera->pl->params;
++	GPContext *context = ((PTPData *)params->data)->context;
++	PTPDevicePropDesc descriptor;
++	char *value;
++	unsigned long iso;
++	unsigned int i;
++	uint16_t raw_iso;
++	uint16_t ret;
++	int writable, supported = 0;
++
++	CR(gp_widget_get_value(widget, &value));
++	if (!strcmp(value, "auto") || !strcmp(value, _("Auto"))) {
++		raw_iso = 0xffff;
++	} else {
++		C_PARAMS(*value && strspn(value, "0123456789") == strlen(value));
++		iso = strtoul(value, NULL, 10);
++		C_PARAMS(iso <= 0xffff);
++		raw_iso = (uint16_t)iso;
++	}
++	C_PTP_REP(ptp_samsung_nx_get_property_descriptor(params, PTP_DPC_SAMSUNG_NX_ISO, &descriptor));
++	writable = descriptor.GetSet == PTP_DPGS_GetSet;
++	for (i = 0; i < descriptor.FORM.Enum.NumberOfValues; i++)
++		if (descriptor.FORM.Enum.SupportedValue[i].u16 == raw_iso)
++			supported = 1;
++	ptp_free_devicepropdesc(&descriptor);
++	if (!writable) {
++		gp_context_error(context, _("Samsung NX ISO is currently read-only"));
++		return GP_ERROR_NOT_SUPPORTED;
++	}
++	if (!supported) {
++		gp_context_error(context, _("Samsung NX does not report ISO %u as a supported choice"), raw_iso);
++		return GP_ERROR_BAD_PARAMETERS;
++	}
++	ret = LOG_ON_PTP_E(ptp_samsung_nx_set_iso(params, raw_iso));
++	if (ret != PTP_RC_OK)
++		return translate_ptp_result(ret);
++	*alreadyset = 1;
++	return GP_OK;
++}
++
++static int
++_put_Samsung_NX_ImageSize(CONFIG_PUT_ARGS)
++{
++	PTPParams *params = &camera->pl->params;
++	GPContext *context = ((PTPData *)params->data)->context;
++	PTPDevicePropDesc descriptor;
++	const char *value;
++	unsigned int i;
++	int writable, supported = 0;
++
++	CR(gp_widget_get_value(widget, &value));
++	C_PTP_REP(ptp_samsung_nx_get_property_descriptor(params, PTP_DPC_ImageSize, &descriptor));
++	writable = descriptor.GetSet == PTP_DPGS_GetSet;
++	for (i = 0; i < descriptor.FORM.Enum.NumberOfValues; i++)
++		if (!strcmp(value, descriptor.FORM.Enum.SupportedValue[i].str))
++			supported = 1;
++	ptp_free_devicepropdesc(&descriptor);
++	if (!writable) {
++		gp_context_error(context, _("Samsung NX image size is currently read-only"));
++		return GP_ERROR_NOT_SUPPORTED;
++	}
++	if (!supported) {
++		gp_context_error(context, _("Samsung NX does not report image size %s as a supported choice"), value);
++		return GP_ERROR_BAD_PARAMETERS;
++	}
++	C_PTP_REP(ptp_samsung_nx_set_string(params, PTP_DPC_ImageSize, value));
++	*alreadyset = 1;
++	return GP_OK;
++}
++
+ /* OM-1 and later use UINT32 0xd1c0; Auto is 0xffffffff */
+ static int
+ _get_Olympus_ISO2(CONFIG_GET_ARGS) {
+@@ -3376,6 +3528,156 @@
+ 		return GP_OK;
+ 	}
+ 	return GP_ERROR;
++}
++
++static const unsigned int samsung_nx_shutter_seconds[] = {1, 2, 3, 5, 10, 15};
++
++static int
++samsung_nx_has_bulb(const PTPDevicePropDesc *descriptor)
++{
++	unsigned int i;
++
++	/* Remote Studio's D815 formatter explicitly maps UINT32 1 to "Bulb". */
++	for (i = 0; i < descriptor->FORM.Enum.NumberOfValues; i++)
++		if (descriptor->FORM.Enum.SupportedValue[i].u32 == 1)
++			return 1;
++	return 0;
++}
++
++static int
++_get_Samsung_NX_Shutter(CONFIG_GET_ARGS)
++{
++	PTPParams *params = &camera->pl->params;
++	GPContext *context = ((PTPData *)params->data)->context;
++	PTPDevicePropDesc descriptor;
++	unsigned int i, duration = ((PTPData *)params->data)->samsung_nx_exposure_ms;
++	char label[16];
++	int ret, supported, current_bulb, readonly;
++
++#ifndef CLOCK_MONOTONIC
++	return GP_ERROR_NOT_SUPPORTED;
++#endif
++	C_PTP_REP(ptp_samsung_nx_get_property_descriptor(params, menu->propid, &descriptor));
++	supported = samsung_nx_has_bulb(&descriptor);
++	current_bulb = descriptor.CurrentValue.u32 == 1;
++	readonly = descriptor.GetSet == PTP_DPGS_Get;
++	ptp_free_devicepropdesc(&descriptor);
++	ret = gp_widget_new(GP_WIDGET_RADIO, _(menu->label), widget);
++	if (ret != GP_OK)
++		return ret;
++	ret = gp_widget_set_name(*widget, menu->name);
++	if (ret != GP_OK)
++		goto fail;
++	ret = gp_widget_add_choice(*widget, _("Camera setting"));
++	if (ret != GP_OK)
++		goto fail;
++	if (supported) {
++		ret = gp_widget_add_choice(*widget, "Bulb");
++		if (ret != GP_OK)
++			goto fail;
++		for (i = 0; i < ARRAYSIZE(samsung_nx_shutter_seconds); i++) {
++			snprintf(label, sizeof(label), "%u", samsung_nx_shutter_seconds[i]);
++			ret = gp_widget_add_choice(*widget, label);
++			if (ret != GP_OK)
++				goto fail;
++		}
++	}
++	snprintf(label, sizeof(label), "%u", duration / 1000);
++	if (duration && !supported) {
++		ret = gp_widget_add_choice(*widget, label);
++		if (ret != GP_OK)
++			goto fail;
++	}
++	ret = gp_widget_set_value(*widget, duration ? label : (current_bulb ? "Bulb" : _("Camera setting")));
++	if (ret != GP_OK)
++		goto fail;
++	/* Resetting an existing software duration must remain possible. */
++	ret = gp_widget_set_readonly(*widget, readonly && !duration);
++	if (ret == GP_OK)
++		return ret;
++fail:
++	gp_widget_free(*widget);
++	*widget = NULL;
++	return ret;
++}
++
++static int
++_put_Samsung_NX_Shutter(CONFIG_PUT_ARGS)
++{
++	PTPParams *params = &camera->pl->params;
++	GPContext *context = ((PTPData *)params->data)->context;
++	PTPDevicePropDesc descriptor;
++	const char *value;
++	char label[16];
++	unsigned int i, duration = 0;
++	int supported, writable, current_bulb;
++
++	CR(gp_widget_get_value(widget, &value));
++	if (strcmp(value, _("Camera setting")) && strcmp(value, "Bulb")) {
++		for (i = 0; i < ARRAYSIZE(samsung_nx_shutter_seconds); i++) {
++			snprintf(label, sizeof(label), "%u", samsung_nx_shutter_seconds[i]);
++			if (!strcmp(value, label)) {
++				duration = samsung_nx_shutter_seconds[i] * 1000;
++				break;
++			}
++		}
++		if (!duration) {
++			gp_context_error(context, _("Unsupported Samsung NX timed exposure: %s"), value);
++			return GP_ERROR_BAD_PARAMETERS;
++		}
++	}
++	if (strcmp(value, _("Camera setting"))) {
++		C_PTP_REP(ptp_samsung_nx_get_property_descriptor(params, PTP_DPC_SAMSUNG_NX_ShutterSpeed, &descriptor));
++		supported = samsung_nx_has_bulb(&descriptor);
++		writable = descriptor.GetSet == PTP_DPGS_GetSet;
++		current_bulb = descriptor.CurrentValue.u32 == 1;
++		ptp_free_devicepropdesc(&descriptor);
++		if (!supported) {
++			gp_context_error(context, _("Samsung NX does not currently report Bulb as a supported shutter setting"));
++			return GP_ERROR_BAD_PARAMETERS;
++		}
++		if (!writable) {
++			gp_context_error(context, _("Samsung NX shutter setting is currently read-only"));
++			return GP_ERROR_NOT_SUPPORTED;
++		}
++		if (!current_bulb)
++			C_PTP_REP(ptp_samsung_nx_set_property_u32(params, PTP_DPC_SAMSUNG_NX_ShutterSpeed, 1));
++	}
++	((PTPData *)params->data)->samsung_nx_exposure_ms = duration;
++	if (alreadyset)
++		*alreadyset = 1;
++	return GP_OK;
++}
++
++static int
++_get_Samsung_NX_Bulb(CONFIG_GET_ARGS)
++{
++	int enabled = ((PTPData *)camera->pl->params.data)->samsung_nx_bulb_enabled;
++	int ret;
++
++	ret = gp_widget_new(GP_WIDGET_TOGGLE, _(menu->label), widget);
++	if (ret != GP_OK)
++		return ret;
++	ret = gp_widget_set_name(*widget, menu->name);
++	if (ret == GP_OK)
++		ret = gp_widget_set_value(*widget, &enabled);
++	if (ret != GP_OK) {
++		gp_widget_free(*widget);
++		*widget = NULL;
++	}
++	return ret;
++}
++
++static int
++_put_Samsung_NX_Bulb(CONFIG_PUT_ARGS)
++{
++	int enabled;
++
++	CR(gp_widget_get_value(widget, &enabled));
++	CR(camera_samsung_nx_bulb(camera, enabled, ((PTPData *)camera->pl->params.data)->context));
++	if (alreadyset)
++		*alreadyset = 1;
++	return GP_OK;
+ }
+ 
+ static int
+@@ -11770,6 +12072,7 @@
+ 	{ N_("Bulb Mode"),                      "bulb",             PTP_DPC_SONY_RequestOneShooting,PTP_VENDOR_SONY,   0,       _get_Sony_Bulb,                 _put_Sony_Bulb },
+ 	{ N_("Bulb Mode"),                      "bulb",             0,  PTP_VENDOR_CANON,   PTP_OC_CANON_EOS_BulbStart,         _get_Canon_EOS_Bulb,            _put_Canon_EOS_Bulb },
+ 	{ N_("Bulb Mode"),                      "bulb",             0,  PTP_VENDOR_NIKON,   PTP_OC_NIKON_TerminateCapture,      _get_Nikon_Bulb,                _put_Nikon_Bulb },
++	{ N_("Bulb Mode"),                      "bulb",             0,  PTP_VENDOR_GP_SAMSUNG_NX, 0,                                  _get_Samsung_NX_Bulb,             _put_Samsung_NX_Bulb },
+ 	{ N_("Bulb Mode"),                      "bulb",             0,  PTP_VENDOR_GP_OLYMPUS_OMD, PTP_OC_OLYMPUS_OMD_Capture,  _get_Olympus_OMD_Bulb,          _put_Olympus_OMD_Bulb },
+ 	{ N_("Bulb Mode"),                      "bulb",             0,  PTP_VENDOR_FUJI,    PTP_OC_InitiateCapture,             _get_Fuji_Bulb,                 _put_Fuji_Bulb },
+     { N_("Bulb Mode"),                      "bulb",             0,  PTP_VENDOR_PANASONIC,      PTP_OC_PANASONIC_InitiateCapture, _get_Panasonic_Bulb,       _put_Panasonic_Bulb },
+@@ -11949,12 +12252,15 @@
+ 	{ N_("Image Format Ext HD"),    "imageformatexthd",     PTP_DPC_CANON_EOS_ImageFormatExtHD,     PTP_VENDOR_CANON,   PTP_DTC_UINT16, _get_Canon_EOS_ImageFormat,     _put_Canon_EOS_ImageFormat },
+ 	{ N_("Film Simulation"),        "filmsimulation",       PTP_DPC_FUJI_FilmSimulation,            PTP_VENDOR_FUJI,    PTP_DTC_UINT16, _get_Fuji_FilmSimulation,       _put_Fuji_FilmSimulation },
+ 	{ N_("Image Size"),             "imagesize",            PTP_DPC_ImageSize,                      0,                  PTP_DTC_STR,    _get_STR_ENUMList,              _put_STR },
++	{ N_("Image Size"),             "imagesize",            PTP_DPC_ImageSize,                      PTP_VENDOR_GP_SAMSUNG_NX, PTP_DTC_STR, _get_Samsung_NX_Enum,            _put_Samsung_NX_ImageSize },
++	{ N_("Image Quality"),          "imagequality",         PTP_DPC_CompressionSetting,             PTP_VENDOR_GP_SAMSUNG_NX, PTP_DTC_UINT8, _get_Samsung_NX_Quality,       _put_None },
+ 	{ N_("Raw Image Size"),         "rawimagesize",         PTP_DPC_NIKON_RawImageSize,             PTP_VENDOR_NIKON,   PTP_DTC_STR,    _get_STR_ENUMList,              _put_STR },
+ 	{ N_("Image Size"),             "imagesize",            PTP_DPC_NIKON_1_ImageSize,              PTP_VENDOR_NIKON,   PTP_DTC_UINT8,  _get_Nikon1_ImageSize,          _put_Nikon1_ImageSize },
+ 	{ N_("Image Size"),             "imagesize",            PTP_DPC_SONY_ImageSize,                 PTP_VENDOR_SONY,    PTP_DTC_UINT8,  _get_Sony_ImageSize,            _put_Sony_ImageSize },
+ 	{ N_("Image Size"),             "imagesize",            PTP_DPC_CANON_ImageSize,                PTP_VENDOR_CANON,   PTP_DTC_UINT8,  _get_Canon_Size,                _put_Canon_Size },
+ 	{ N_("ISO Speed"),              "iso",                  PTP_DPC_CANON_ISOSpeed,                 PTP_VENDOR_CANON,   PTP_DTC_UINT16, _get_Canon_ISO,                 _put_Canon_ISO },
+ 	{ N_("ISO Speed"),              "iso",                  PTP_DPC_ExposureIndex,                  PTP_VENDOR_FUJI,    PTP_DTC_INT32,  _get_INT,                       _put_INT },
++	{ N_("ISO Speed"),              "iso",                  PTP_DPC_SAMSUNG_NX_ISO,                 PTP_VENDOR_GP_SAMSUNG_NX, PTP_DTC_UINT16, _get_Samsung_NX_Enum,           _put_Samsung_NX_ISO },
+ 	{ N_("ISO Speed"),              "iso",                  PTP_DPC_ExposureIndex,                  0,                  PTP_DTC_UINT16, _get_INT,                       _put_INT },
+ 	{ N_("Movie ISO Speed"),        "movieiso",             PTP_DPC_NIKON_MovieISO,                 PTP_VENDOR_NIKON,   PTP_DTC_UINT32, _get_INT,                       _put_INT },
+ 	{ N_("ISO Speed"),              "iso",                  PTP_DPC_CANON_EOS_ISOSpeed,             PTP_VENDOR_CANON,   PTP_DTC_UINT16, _get_Canon_ISO,                 _put_Canon_ISO },
+@@ -12130,6 +12436,7 @@
+ 	{ N_("Focusing Point"),                 "focusingpoint",            PTP_DPC_CANON_FocusingPoint,            PTP_VENDOR_CANON,   PTP_DTC_UINT16, _get_Canon_FocusingPoint,           _put_Canon_FocusingPoint },
+ 	{ N_("Sharpness"),                      "sharpness",                PTP_DPC_Sharpness,                      0,                  PTP_DTC_UINT8,  _get_Sharpness,                     _put_Sharpness },
+ 	{ N_("Capture Delay"),                  "capturedelay",             PTP_DPC_CaptureDelay,                   0,                  PTP_DTC_UINT32, _get_Milliseconds,                  _put_Milliseconds },
++	{ N_("Bulb / driver-timed exposure"),   "shutterspeed", PTP_DPC_SAMSUNG_NX_ShutterSpeed,                 PTP_VENDOR_GP_SAMSUNG_NX, PTP_DTC_UINT32, _get_Samsung_NX_Shutter, _put_Samsung_NX_Shutter },
+ 	{ N_("Shutter Speed"),                  "shutterspeed",             PTP_DPC_ExposureTime,                   PTP_VENDOR_FUJI,    PTP_DTC_UINT32,	_get_Fuji_New_ShutterSpeed,         _put_Fuji_New_ShutterSpeed },
+ 	{ N_("Shutter Speed"),                  "shutterspeed",             PTP_DPC_ExposureTime,                   0,                  PTP_DTC_UINT32, _get_ExpTime,                       _put_ExpTime },
+ 	{ N_("Shutter Speed"),                  "shutterspeed",             PTP_DPC_CANON_ShutterSpeed,             PTP_VENDOR_CANON,   PTP_DTC_UINT16, _get_Canon_ShutterSpeed,            _put_Canon_ShutterSpeed },
+@@ -12583,10 +12890,14 @@
+ 		}
+ 		for (submenuno = 0; menus[menuno].submenus[submenuno].name ; submenuno++ ) {
+ 			struct submenu *cursub = menus[menuno].submenus+submenuno;
++			/* NX private properties also alias generic menu entries. */
++			int is_samsung_nx_config_prop = have_samsung_nx_prop(params,
++				params->deviceinfo.VendorExtensionID, cursub->propid);
+ 			widget = NULL;
+ 
+-			if (	have_prop(camera,cursub->vendorid,cursub->propid) ||
+-				((cursub->propid == 0) && have_prop(camera,cursub->vendorid,cursub->type))
++			if (	!is_samsung_nx_config_prop &&
++				(have_prop(camera,cursub->vendorid,cursub->propid) ||
++				 ((cursub->propid == 0) && have_prop(camera,cursub->vendorid,cursub->type)))
+ 			) {
+ 				int			j;
+ 
+@@ -12756,6 +13067,39 @@
+ 					gp_widget_append (section, widget);
+ 				continue;
+ 			}
++			if (have_samsung_nx_prop(params,cursub->vendorid,cursub->propid)) {
++				PTPDevicePropDesc	dpd;
++
++				if ((mode == MODE_SINGLE_GET) && strcmp (cursub->name, confname))
++					continue;
++				if (mode == MODE_LIST) {
++					gp_list_append (list, cursub->name, NULL);
++					continue;
++				}
++				GP_LOG_D ("Getting property '%s' / 0x%04x", cursub->label, cursub->propid );
++				memset(&dpd,0,sizeof(dpd));
++				ret = cursub->getfunc (camera, &widget, cursub, &dpd);
++				if (ret != GP_OK) {
++					GP_LOG_D ("Failed to parse value of property '%s' / 0x%04x: error code %d", cursub->label, cursub->propid, ret);
++					if (mode == MODE_GET) {
++						gp_widget_free(window);
++						*outwidget = NULL;
++					}
++					free(setprops);
++					return ret;
++				}
++				if (cursub->putfunc == _put_None) {
++					gp_widget_set_readonly(widget, 1);
++				}
++				if (mode == MODE_SINGLE_GET) {
++					*outwidget = widget;
++					free (setprops);
++					return GP_OK;
++				}
++				if (mode == MODE_GET)
++					gp_widget_append (section, widget);
++				continue;
++			}
+ 		}
+ 	}
+ 
+@@ -12788,6 +13132,9 @@
+ 			continue;
+ 		}
+ #endif
++
++		if (have_samsung_nx_prop(params, params->deviceinfo.VendorExtensionID, propid))
++			continue;
+ 
+ 		sprintf(buf,"%04x", propid);
+ 		if ((mode == MODE_SINGLE_GET) && strcmp (buf, confname))
+@@ -13097,6 +13444,8 @@
+ 		for (submenuno = 0; menus[menuno].submenus[submenuno].label ; submenuno++ ) {
+ 			struct submenu *cursub = menus[menuno].submenus+submenuno;
+ 			int alreadyset = 0;
++			int is_samsung_nx_config_prop = have_samsung_nx_prop(params,
++				params->deviceinfo.VendorExtensionID, cursub->propid);
+ 
+ 			ret = GP_OK;
+ 			if (mode == MODE_SET) {
+@@ -13108,8 +13457,9 @@
+ 					continue;
+ 			}
+ 
+-			if (	have_prop(camera,cursub->vendorid,cursub->propid) ||
+-				((cursub->propid == 0) && have_prop(camera,cursub->vendorid,cursub->type))
++			if (	!is_samsung_nx_config_prop &&
++				(have_prop(camera,cursub->vendorid,cursub->propid) ||
++				 ((cursub->propid == 0) && have_prop(camera,cursub->vendorid,cursub->type)))
+ 			) {
+ 				if ((mode == MODE_SINGLE_SET) && strcmp (confname, cursub->name))
+ 					continue;
+@@ -13220,6 +13570,20 @@
+ 				if (mode == MODE_SINGLE_SET)
+ 					return ret;
+ 			}
++			if (have_samsung_nx_prop(params,cursub->vendorid,cursub->propid)) {
++				PTPDevicePropDesc	dpd; /* fake, unused here for now */
++
++				if ((mode == MODE_SINGLE_SET) && strcmp (confname, cursub->name))
++					continue;
++				gp_widget_set_changed (widget, FALSE); /* clear flag */
++				GP_LOG_D ("Setting property '%s' / 0x%04x", cursub->label, cursub->propid);
++				memset(&dpd,0,sizeof(dpd));
++				ret = cursub->putfunc (camera, widget, &propval, &dpd, &alreadyset);
++				if (ret != GP_OK)
++					gp_context_error (context, _("Parsing the value of widget '%s' / 0x%04x failed with %d."), _(cursub->label), cursub->propid, ret);
++				if (mode == MODE_SINGLE_SET)
++					return ret;
++			}
+ 			if (ret != GP_OK)
+ 				return ret;
+ 		}
+@@ -13235,6 +13599,9 @@
+ 		CameraWidgetType	type;
+ 		char			buf[20], *label, *xval;
+ 		PTPDevicePropDesc	dpd;
++
++		if (have_samsung_nx_prop(params, params->deviceinfo.VendorExtensionID, propid))
++			continue;
+ 
+ 		if (mode == MODE_SINGLE_SET) {
+ 			sprintf(buf,"%04x", propid);
+@@ -13368,10 +13735,13 @@
+ 		for (submenuno = 0; menus[menuno].submenus[submenuno].name ; submenuno++ ) {
+ 			struct submenu		*cursub = menus[menuno].submenus+submenuno;
+ 			CameraWidgetType	type;
++			int is_samsung_nx_config_prop = have_samsung_nx_prop(params,
++				params->deviceinfo.VendorExtensionID, cursub->propid);
+ 
+ 			widget = NULL;
+ 
+ 			if (	(cursub->propid == propid) &&
++				!is_samsung_nx_config_prop &&
+ 				have_prop(camera,cursub->vendorid,cursub->propid)
+ 			) {
+ 
+@@ -13501,10 +13871,47 @@
+ 				gp_widget_free (widget);
+ 				return GP_OK;
+ 			}
+-		}
+-	}
+-
+-	if (have_prop(camera, params->deviceinfo.VendorExtensionID, propid)) {
++			if (	(cursub->propid == propid) &&
++				have_samsung_nx_prop(params,cursub->vendorid,cursub->propid)
++			) {
++				GP_LOG_D ("Getting Samsung NX property '%s' / 0x%04x", cursub->label, cursub->propid );
++				ret = cursub->getfunc (camera, &widget, cursub, dpd);
++				if (ret != GP_OK) {
++					GP_LOG_D ("Failed to parse value of property '%s' / 0x%04x: error code %d", cursub->label, cursub->propid, ret);
++					continue;
++				}
++				CR (gp_widget_get_name (widget, (const char**)name));
++				C_MEM (*name = strdup(*name));
++				CR (gp_widget_get_type (widget, &type));
++				switch (type) {
++				case GP_WIDGET_RADIO:
++				case GP_WIDGET_MENU:
++				case GP_WIDGET_TEXT: {
++					char *val;
++					CR (gp_widget_get_value (widget, &val));
++					C_MEM (*content = strdup(val?val:"NULL"));
++					break;
++				}
++				case GP_WIDGET_RANGE: {
++					float fval;
++					CR (gp_widget_get_value (widget, &fval));
++					*content = aprintf("%f", fval);
++					break;
++				}
++				default:
++					C_MEM (*content = strdup("Unhandled type"));
++					/* FIXME: decode value ... ? date? toggle? */
++					break;
++				}
++				gp_widget_free (widget);
++				return GP_OK;
++			}
++		}
++	}
++
++	if (	!have_samsung_nx_prop(params, params->deviceinfo.VendorExtensionID, propid) &&
++		have_prop(camera, params->deviceinfo.VendorExtensionID, propid)
++	) {
+ 		const char *label;
+ 
+ 		GP_LOG_D ("Getting generic PTP property 0x%04x", propid );
+--- a/camlibs/ptp2/library.c
++++ b/camlibs/ptp2/library.c
+@@ -46,6 +46,7 @@
+ #include "ptp-bugs.h"
+ #include "ptp-private.h"
+ #include "olympus-wrap.h"
++#include "samsung-nx.h"
+ 
+ #ifdef HAVE_LIBWS232
+ #include <winsock2.h>
+@@ -231,6 +232,17 @@
+ 		(a.usb_vendor == 0x1003)
+ 	) {
+ 		di->VendorExtensionID = PTP_VENDOR_GP_SIGMAFP;
++		return GP_OK;
++	}
++
++	/* Samsung NX1 reports normal MTP/PTP information and does not advertise
++	 * the private 0x900x/0x901x remote-capture operations in GetDeviceInfo.
++	 */
++	if (	(camera->port->type == GP_PORT_USB) &&
++		(a.usb_vendor == 0x04e8) &&
++		(a.usb_product == 0x140c)
++	) {
++		di->VendorExtensionID = PTP_VENDOR_GP_SAMSUNG_NX;
+ 		return GP_OK;
+ 	}
+ 
+@@ -2854,7 +2866,7 @@
+ 	{"Nokia:N73",				0x0421, 0x0488, 0},
+ 
+ 	/* gbakos@astro.princeton.edu */
+-	{"Samsung:NX1",				0x04e8,	0x140c, 0},
++	{"Samsung:NX1",				0x04e8,	0x140c, PTP_CAP|PTP_CAP_PREVIEW},
+ 	/* IRC reporter */
+ 	{"Samsung:S5620",			0x04e8,	0x684a, 0},
+ 
+@@ -3355,6 +3367,8 @@
+ 			ptp_ptpip_disconnect (params);
+ 		}
+ 
++		if (params->data)
++			free (((PTPData *)params->data)->samsung_nx_capture.file_data);
+ 		free (params->data);
+ 		free (camera->pl); /* also frees params */
+ 		params = NULL;
+@@ -3592,6 +3606,9 @@
+ 	uint32_t	size = 0;
+ 	uint16_t	ret;
+ 	PTPParams *params = &camera->pl->params;
++
++	if (is_samsung_nx(params))
++		return camera_samsung_nx_capture_preview(camera, file, context);
+ 
+ 	camera->pl->checkevents = TRUE;
+ 	switch (params->deviceinfo.VendorExtensionID) {
+@@ -5888,6 +5905,9 @@
+ 	) {
+ 		return camera_sigma_fp_capture (camera, type, path, context);
+ 	}
++
++	if (is_samsung_nx(params))
++		return camera_samsung_nx_capture(camera, type, path, context);
+ 
+ 	if (!ptp_operation_issupported(params,PTP_OC_InitiateCapture)) {
+ 		gp_context_error(context, _("Sorry, your camera does not support generic capture"));
+@@ -6673,6 +6693,9 @@
+ 	memset (&event, 0, sizeof(event));
+ 	*eventtype = GP_EVENT_TIMEOUT;
+ 	*eventdata = NULL;
++
++	if (is_samsung_nx(params))
++		return camera_samsung_nx_wait_for_event(camera, timeout, eventtype, eventdata, context);
+ 
+ 	if (params->device_flags & DEVICE_FLAG_OLYMPUS_XML_WRAPPED) {
+ 		GP_LOG_D ("olympus setcameracontrolmode 2\n");
+--- a/camlibs/ptp2/ptp.c
++++ b/camlibs/ptp2/ptp.c
+@@ -25,6 +25,8 @@
+ #define _DEFAULT_SOURCE
+ #include "config.h"
+ #include "ptp.h"
++#include "samsung-nx.h"
++#include "samsung-nx-parse.h"
+ 
+ #ifdef HAVE_LIBXML2
+ # include <libxml/parser.h>
+@@ -2748,6 +2750,58 @@
+ }
+ 
+ #define PROPCACHE_TIMEOUT 5	/* seconds */
++
++uint16_t
++ptp_samsung_nx_get_property_descriptor(PTPParams *params, uint16_t prop, PTPDevicePropDesc *descriptor)
++{
++	unsigned char *data = NULL;
++	unsigned int size = 0;
++	uint32_t offset = 0;
++	uint16_t ret;
++	int valid;
++
++	memset(descriptor, 0, sizeof(*descriptor));
++	if (prop != PTP_DPC_SAMSUNG_NX_ISO && prop != PTP_DPC_ImageSize &&
++	    prop != PTP_DPC_SAMSUNG_NX_ShutterSpeed && prop != PTP_DPC_CompressionSetting)
++		return PTP_RC_DevicePropNotSupported;
++	ret = ptp_samsung_nx_get_property(params, prop, &data, &size);
++	if (ret == PTP_RC_OK) {
++		/* The shared decoder tolerates truncated enums for other cameras.
++		 * NX replies must pass their complete typed envelope first. */
++		valid = prop == PTP_DPC_ImageSize ?
++			samsung_nx_validate_imagesize_descriptor(data, size) :
++			samsung_nx_validate_uint_enum(data, size, prop,
++				prop == PTP_DPC_SAMSUNG_NX_ISO ? PTP_DTC_UINT16 :
++				prop == PTP_DPC_CompressionSetting ? PTP_DTC_UINT8 : PTP_DTC_UINT32);
++		if (!valid ||
++		    !ptp_unpack_DPD(params, data, descriptor, size, &offset))
++			ret = PTP_RC_InvalidDevicePropFormat;
++		else if (offset != size) {
++			ptp_free_devicepropdesc(descriptor);
++			memset(descriptor, 0, sizeof(*descriptor));
++			ret = PTP_RC_InvalidDevicePropFormat;
++		}
++	}
++	free(data);
++	return ret;
++}
++
++uint16_t
++ptp_samsung_nx_set_string(PTPParams *params, uint16_t prop, const char *value)
++{
++	PTPPropValue property;
++	unsigned char *data = NULL;
++	uint32_t size;
++	uint16_t ret;
++
++	property.str = (char *)value;
++	size = ptp_pack_DPV(params, &property, &data, PTP_DTC_STR);
++	if (!size || !data)
++		return PTP_RC_GeneralError;
++	ret = ptp_samsung_nx_set_property(params, prop, data, size);
++	free(data);
++	return ret;
++}
+ 
+ uint16_t
+ ptp_getdevicepropdesc (PTPParams* params, uint32_t propcode,
+--- a/camlibs/ptp2/ptp-private.h
++++ b/camlibs/ptp2/ptp-private.h
+@@ -135,6 +135,12 @@
+ }
+ 
+ static inline int
++is_samsung_nx(PTPParams *params)
++{
++	return params->deviceinfo.VendorExtensionID == PTP_VENDOR_GP_SAMSUNG_NX;
++}
++
++static inline int
+ have_eos_prop(PTPParams *params, uint16_t vendor, uint16_t prop) {
+ 	unsigned int i;
+ 
+@@ -155,6 +161,15 @@
+ 	if ((prop & 0xf000) == 0xd000)	/* we map it to vendor config space */
+ 		return 1;
+ 	return 0;
++}
++
++static inline int
++have_samsung_nx_prop(PTPParams *params, uint16_t vendor, uint16_t prop)
++{
++	if ((params->deviceinfo.VendorExtensionID != PTP_VENDOR_GP_SAMSUNG_NX) || (vendor != PTP_VENDOR_GP_SAMSUNG_NX))
++		return 0;
++	return prop == PTP_DPC_SAMSUNG_NX_ISO || prop == PTP_DPC_ImageSize ||
++		prop == PTP_DPC_SAMSUNG_NX_ShutterSpeed || prop == PTP_DPC_CompressionSetting;
+ }
+ 
+ /* struct timeval is simply two long int values, so passing it by value is not expensive.
+@@ -179,9 +194,27 @@
+ 	int checkevents;
+ };
+ 
++typedef struct {
++	unsigned char *file_data;
++	unsigned int file_size;
++	char name[128];
++	/* A consumed C001 owns this request until data/ACK or capture cleanup. */
++	int request_pending;
++	uint32_t request_param1;
++	uint32_t request_param2;
++	uint32_t file_type;
++	uint32_t request_type;
++} SamsungNXCaptureState;
++
+ struct _PTPData {
+ 	Camera *camera;
+ 	GPContext *context;
++	SamsungNXCaptureState samsung_nx_capture;
++	unsigned int samsung_nx_exposure_ms;
++	int samsung_nx_capture_failed;
++	/* Connection-local command/transfer state, not camera-side status telemetry. */
++	int samsung_nx_bulb_enabled;
++	int samsung_nx_bulb_pending;
+ };
+ typedef struct _PTPData PTPData;
+ 
+--- a/camlibs/ptp2/ptp.h
++++ b/camlibs/ptp2/ptp.h
+@@ -216,6 +216,7 @@
+ #define PTP_VENDOR_GP_OLYMPUS_OMD	0x0000fffd
+ #define PTP_VENDOR_GP_LEICA		0x0000fffc
+ #define PTP_VENDOR_GP_SIGMAFP		0x0000fffb
++#define PTP_VENDOR_GP_SAMSUNG_NX	0x0000fffa
+ 
+ /* Operation Codes */
+ 
+@@ -266,6 +267,22 @@
+ #define PTP_OC_EK_SendFileObjectInfo	0x9005
+ #define PTP_OC_EK_SendFileObject	0x9006
+ #define PTP_OC_EK_SetText		0x9008
++
++/* Samsung NX private Operation Codes */
++#define PTP_OC_SAMSUNG_NX_GetLiveViewStatus	0x9002
++#define PTP_OC_SAMSUNG_NX_GetStatus		0x9003
++#define PTP_OC_SAMSUNG_NX_Shutter		0x9004
++#define PTP_OC_SAMSUNG_NX_GetLiveViewImage	0x9007
++#define PTP_OC_SAMSUNG_NX_SetProperty		0x901a
++#define PTP_OC_SAMSUNG_NX_GetProperty		0x901b
++#define PTP_OC_SAMSUNG_NX_GetCaptureData	0x9018
++#define PTP_OC_SAMSUNG_NX_AckCaptureData	0x9019
++#define PTP_OC_SAMSUNG_NX_GetCapturePath	0x9027
++
++#define PTP_DPC_SAMSUNG_NX_RemoteInit		0x9001
++#define PTP_DPC_SAMSUNG_NX_RemoteControl	0xd981
++#define PTP_DPC_SAMSUNG_NX_ISO			0x500f
++#define PTP_DPC_SAMSUNG_NX_ShutterSpeed	0xd815
+ 
+ /* Canon extension Operation Codes */
+ #define PTP_OC_CANON_GetPartialObjectInfo	0x9001
+--- a/camlibs/ptp2/Makefile-files
++++ b/camlibs/ptp2/Makefile-files
+@@ -7,6 +7,10 @@
+ EXTRA_DIST           += %reldir%/canon-eos-olc.txt
+ EXTRA_DIST           += %reldir%/ptp-pack.c
+ EXTRA_DIST           += %reldir%/ptpip.html
++EXTRA_DIST           += %reldir%/samsung-nx-parse-test.c
++EXTRA_DIST           += %reldir%/samsung-nx-config-test.c
++EXTRA_DIST           += %reldir%/samsung-nx-capture-test.c
++EXTRA_DIST           += %reldir%/samsung-nx-test-data.h
+ 
+ EXTRA_DIST           += %reldir%/README.ptp2
+ camlibdoc_DATA       += %reldir%/README.ptp2
+@@ -33,6 +37,9 @@
+ ptp2_la_SOURCES      += %reldir%/fujiptpip.c
+ ptp2_la_SOURCES      += %reldir%/ptpip-private.h
+ ptp2_la_SOURCES      += %reldir%/array.h
++ptp2_la_SOURCES      += %reldir%/samsung-nx.c
++ptp2_la_SOURCES      += %reldir%/samsung-nx.h
++ptp2_la_SOURCES      += %reldir%/samsung-nx-parse.h
+ 
+ ptp2_la_CFLAGS        = $(camlib_cflags)
+ ptp2_la_CPPFLAGS      = $(camlib_cppflags)
+--- a/camlibs/ptp2/meson.build
++++ b/camlibs/ptp2/meson.build
+@@ -1,4 +1,4 @@
+-shared_module(
++ptp2_module = shared_module(
+   'ptp2',
+   'ptp.c',
+   'ptp.h',
+@@ -18,6 +18,9 @@
+   'fujiptpip.c',
+   'ptpip-private.h',
+   'array.h',
++  'samsung-nx.c',
++  'samsung-nx.h',
++  'samsung-nx-parse.h',
+   dependencies: [
+     libgphoto2_dep,
+     libxml_dep,
+@@ -29,6 +32,68 @@
+   install_dir: camlibs_dir,
+ )
+ 
++samsung_nx_parse_test = executable(
++  'samsung-nx-parse-test',
++  'samsung-nx-parse-test.c',
++  include_directories: include_directories('.'),
++)
++
++test('samsung-nx-parse-test', samsung_nx_parse_test)
++
++samsung_nx_config_test = executable(
++  'samsung-nx-config-test',
++  'samsung-nx-config-test.c',
++  dependencies: [libgphoto2_dep, config_dep, ltdl_dep],
++)
++
++foreach case : [
++  'choices', 'dynamic-choices', 'readonly', 'malformed', 'transport-error',
++  'full-tree', 'set', 'auto', 'legacy-auto', 'unlisted', 'overflow', 'invalid',
++  'full-tree-error', 'auto-current', 'became-readonly', 'changed-choices', 'set-error',
++  'shutter-choices', 'shutter-set', 'shutter-reset', 'shutter-session',
++  'shutter-invalid', 'shutter-full-tree', 'shutter-forged-choice',
++  'imagesize-choices', 'imagesize-malformed', 'imagesize-transport-error',
++  'imagesize-full-tree-error', 'imagesize-dynamic', 'imagesize-readonly',
++  'imagesize-became-readonly', 'imagesize-changed-choices', 'imagesize-forged-choice',
++  'imagesize-set-error', 'imagesize-full-tree', 'imagesize-set',
++  'bulb-selector-current', 'bulb-selector-select', 'bulb-selector-timed',
++  'bulb-selector-camera-setting', 'bulb-selector-malformed', 'bulb-selector-readonly',
++  'bulb-selector-became-readonly', 'bulb-selector-missing', 'bulb-selector-stale',
++  'bulb-selector-set-error', 'bulb-selector-get-error', 'bulb-selector-full-tree-error',
++  'bulb-selector-full-tree', 'bulb-selector-mode-changed',
++]
++  test(
++    'samsung-nx-config-' + case,
++    samsung_nx_config_test,
++    args: [ptp2_module.full_path(), case],
++    depends: ptp2_module,
++  )
++endforeach
++
++samsung_nx_capture_test = executable(
++  'samsung-nx-capture-test',
++  'samsung-nx-capture-test.c',
++  dependencies: [libgphoto2_dep, config_dep, ltdl_dep],
++)
++
++foreach case : [
++  'legacy-raw', 'one-second', 'two-seconds', 'cancel-before',
++  'cancel-open', 'start-failure', 'close-failure', 'start-failure-retry',
++  'leading-jpeg', 'readout-timeout', 'cancel-readout',
++  'bulb-session', 'bulb-start-failure', 'bulb-start-failure-retry',
++  'bulb-close-failure', 'bulb-release-after-init-failure', 'bulb-repeat-on',
++  'bulb-ordinary-capture-busy', 'bulb-no-persistence', 'bulb-pending-retry',
++  'bulb-raw-events', 'bulb-null-context', 'event-legacy-jpeg', 'bulb-ready-drain',
++  'bulb-wrong-mode', 'bulb-mode-query-error', 'timed-wrong-mode', 'timed-mode-query-error',
++]
++  test(
++    'samsung-nx-capture-' + case,
++    samsung_nx_capture_test,
++    args: [ptp2_module.full_path(), case],
++    depends: ptp2_module,
++  )
++endforeach
++
+ install_data(
+   'README.ptp2',
+   install_dir: camlibdoc_dir,
